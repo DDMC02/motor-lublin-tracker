@@ -675,7 +675,7 @@ function generateReceiptCanvas() {
   // Footer stamp
   ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
   ctx.font = '500 24px "DM Sans", sans-serif';
-  ctx.fillText("ddmc02.github.io/motor-lublin-tracker", 540, 962);
+  ctx.fillText("ddmc02.github.io/motor-lublin-vs-man-utd", 540, 962);
 
   return canvas;
 }
