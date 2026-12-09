@@ -1,9 +1,8 @@
-// Motor Lublin 2026/27 verified fixture & result data (used immediately and as fallback if live API is unavailable)
 const FALLBACK_DATA = {
   nextMatch: {
     homeTeam: "Motor Lublin",
     awayTeam: "Widzew Łódź",
-    competition: "PKO BP Ekstraklasa • Round 18",
+    competition: "Round 18",
     kickoffUtc: "2026-12-12T16:30:00Z",
     venue: "Arena Lublin",
   },
@@ -24,16 +23,11 @@ const FALLBACK_DATA = {
 };
 
 let appState = structuredClone(FALLBACK_DATA);
-let countdownInterval = null;
+let countdownTimer = null;
 let audioCtx = null;
+let simulateWin = false;
 
-// --- Helpers ---
-
-function getInitials(teamName) {
-  const words = teamName.split(/\s+/).filter(Boolean);
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[1][0]).toUpperCase();
-}
+// --- Formatting Helpers ---
 
 function getMotorOutcome(match) {
   const isHome = match.home.toLowerCase().includes("motor");
@@ -44,34 +38,51 @@ function getMotorOutcome(match) {
   return "D";
 }
 
-function formatDateLocal(isoString) {
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return isoString;
+function formatShortDate(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat(undefined, {
     weekday: "short",
-    month: "short",
     day: "numeric",
-    year: "numeric",
-  }).format(date);
+    month: "short",
+  }).format(d);
 }
 
-function formatTimeLocal(isoString) {
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return "";
+function formatCompactDate(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat(undefined, {
+    day: "numeric",
+    month: "short",
+  }).format(d);
+}
+
+function formatKickoffTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "--:--";
   return new Intl.DateTimeFormat(undefined, {
     hour: "2-digit",
     minute: "2-digit",
-    timeZoneName: "short",
-  }).format(date);
+    hour12: false,
+  }).format(d);
 }
 
-// --- Web Audio API Sound Effects (No external MP3 needed, always works) ---
+function getTimezoneLabel() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return tz ? `Times in ${tz}` : "Times in your local timezone";
+  } catch {
+    return "Times in your local timezone";
+  }
+}
 
-function ensureAudioContext() {
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return null;
+// --- Mobile-safe Web Audio Engine (iOS Safari + Android Chrome) ---
+
+function unlockAudioContext() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
   if (!audioCtx) {
-    audioCtx = new AudioContextClass();
+    audioCtx = new AudioCtx();
   }
   if (audioCtx.state === "suspended") {
     audioCtx.resume();
@@ -80,194 +91,165 @@ function ensureAudioContext() {
 }
 
 /**
- * Synthesizes a funny multi-voice "HA-HA-HA-HA!" cartoon/sitcom laugh + playful wah-wah ending.
+ * Multi-voice synthesized "HA-HA-HA-HA!" laugh tuned for both desktop and phone speakers.
  */
-function playLaughingSoundEffect() {
-  const ctx = ensureAudioContext();
+function playLaughSound() {
+  const ctx = unlockAudioContext();
   if (!ctx) return;
 
-  const now = ctx.currentTime;
+  const now = ctx.currentTime + 0.02;
 
-  // Create a noise buffer for breathy chuckle texture
-  const noiseDuration = 2.4;
-  const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * noiseDuration, ctx.sampleRate);
-  const output = noiseBuffer.getChannelData(0);
-  for (let i = 0; i < output.length; i++) {
-    output[i] = (Math.random() * 2 - 1) * 0.45;
+  // Breathy noise buffer for consonant "H" attack
+  const noiseBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 2.2), ctx.sampleRate);
+  const channel = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < channel.length; i++) {
+    channel[i] = (Math.random() * 2 - 1) * 0.5;
   }
 
-  // Helper to create one rhythmic "HA!" syllable with vocal formants
-  function scheduleHa(startTime, basePitch, duration, volume, voicePan = 0) {
-    const osc = ctx.createOscillator();
+  function syllable(start, pitch, dur, vol, pan = 0) {
+    const osc1 = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
-    const formant1 = ctx.createBiquadFilter();
-    const formant2 = ctx.createBiquadFilter();
-    const amp = ctx.createGain();
-    const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    const f1 = ctx.createBiquadFilter();
+    const f2 = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
 
-    osc.type = "sawtooth";
+    osc1.type = "sawtooth";
     osc2.type = "triangle";
 
-    // Pitch slides slightly down on each "HA!"
-    osc.frequency.setValueAtTime(basePitch * 1.12, startTime);
-    osc.frequency.exponentialRampToValueAtTime(basePitch * 0.86, startTime + duration);
+    osc1.frequency.setValueAtTime(pitch * 1.14, start);
+    osc1.frequency.exponentialRampToValueAtTime(pitch * 0.84, start + dur);
 
-    osc2.frequency.setValueAtTime(basePitch * 2.02, startTime);
-    osc2.frequency.exponentialRampToValueAtTime(basePitch * 1.7, startTime + duration);
+    osc2.frequency.setValueAtTime(pitch * 2.04, start);
+    osc2.frequency.exponentialRampToValueAtTime(pitch * 1.68, start + dur);
 
-    // "Ah" vowel formants (~750Hz and ~1250Hz)
-    formant1.type = "bandpass";
-    formant1.frequency.setValueAtTime(760, startTime);
-    formant1.Q.setValueAtTime(4.2, startTime);
+    // Midrange vocal formants so it projects clearly on mobile speakers
+    f1.type = "bandpass";
+    f1.frequency.setValueAtTime(820, start);
+    f1.Q.setValueAtTime(4.0, start);
 
-    formant2.type = "bandpass";
-    formant2.frequency.setValueAtTime(1280, startTime);
-    formant2.Q.setValueAtTime(5.0, startTime);
+    f2.type = "bandpass";
+    f2.frequency.setValueAtTime(1420, start);
+    f2.Q.setValueAtTime(4.8, start);
 
-    // Snappy laughing envelope
-    amp.gain.setValueAtTime(0.0001, startTime);
-    amp.gain.linearRampToValueAtTime(volume, startTime + 0.025);
-    amp.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(vol, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
 
-    // Breathy "H" burst at the front of each "HA"
+    // Breathy "H" burst
     const noise = ctx.createBufferSource();
     noise.buffer = noiseBuffer;
-    const noiseFilter = ctx.createBiquadFilter();
-    noiseFilter.type = "bandpass";
-    noiseFilter.frequency.setValueAtTime(1600, startTime);
-    noiseFilter.Q.setValueAtTime(1.8, startTime);
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.setValueAtTime(0.0001, startTime);
-    noiseGain.gain.linearRampToValueAtTime(volume * 0.45, startTime + 0.015);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 0.65);
+    const nf = ctx.createBiquadFilter();
+    nf.type = "bandpass";
+    nf.frequency.setValueAtTime(1800, start);
+    nf.Q.setValueAtTime(1.6, start);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, start);
+    ng.gain.linearRampToValueAtTime(vol * 0.42, start + 0.014);
+    ng.gain.exponentialRampToValueAtTime(0.001, start + dur * 0.6);
 
-    osc.connect(formant1);
-    osc2.connect(formant2);
-    formant1.connect(amp);
-    formant2.connect(amp);
-    noise.connect(noiseFilter);
-    noiseFilter.connect(noiseGain);
-    noiseGain.connect(amp);
+    osc1.connect(f1);
+    osc2.connect(f2);
+    f1.connect(gain);
+    f2.connect(gain);
+    noise.connect(nf);
+    nf.connect(ng);
+    ng.connect(gain);
 
-    if (panner) {
-      panner.pan.setValueAtTime(voicePan, startTime);
-      amp.connect(panner);
+    if (typeof ctx.createStereoPanner === "function") {
+      const panner = ctx.createStereoPanner();
+      panner.pan.setValueAtTime(pan, start);
+      gain.connect(panner);
       panner.connect(ctx.destination);
     } else {
-      amp.connect(ctx.destination);
+      gain.connect(ctx.destination);
     }
 
-    osc.start(startTime);
-    osc2.start(startTime);
-    noise.start(startTime);
-
-    osc.stop(startTime + duration + 0.03);
-    osc2.stop(startTime + duration + 0.03);
-    noise.stop(startTime + duration + 0.03);
+    osc1.start(start);
+    osc2.start(start);
+    noise.start(start);
+    osc1.stop(start + dur + 0.03);
+    osc2.stop(start + dur + 0.03);
+    noise.stop(start + dur + 0.03);
   }
 
-  // Lead laughing voice: "HA! HA! HA! HA! HA! HA-HA!"
-  const leadNotes = [
-    { t: 0.00, p: 320, d: 0.16, v: 0.42 },
-    { t: 0.19, p: 300, d: 0.16, v: 0.44 },
-    { t: 0.38, p: 280, d: 0.16, v: 0.42 },
-    { t: 0.57, p: 255, d: 0.16, v: 0.40 },
-    { t: 0.78, p: 340, d: 0.14, v: 0.42 },
-    { t: 0.94, p: 310, d: 0.15, v: 0.40 },
-    { t: 1.12, p: 270, d: 0.17, v: 0.38 },
-    { t: 1.32, p: 235, d: 0.22, v: 0.34 },
+  const lead = [
+    { t: 0.00, p: 340, d: 0.15, v: 0.46 },
+    { t: 0.18, p: 318, d: 0.15, v: 0.48 },
+    { t: 0.36, p: 295, d: 0.15, v: 0.46 },
+    { t: 0.54, p: 268, d: 0.16, v: 0.44 },
+    { t: 0.74, p: 360, d: 0.14, v: 0.46 },
+    { t: 0.90, p: 325, d: 0.14, v: 0.44 },
+    { t: 1.07, p: 285, d: 0.16, v: 0.40 },
+    { t: 1.26, p: 245, d: 0.21, v: 0.36 },
   ];
 
-  // Second higher cackling voice (crowd chuckle effect)
-  const highNotes = [
-    { t: 0.08, p: 470, d: 0.14, v: 0.24 },
-    { t: 0.25, p: 445, d: 0.14, v: 0.25 },
-    { t: 0.43, p: 420, d: 0.15, v: 0.24 },
-    { t: 0.62, p: 390, d: 0.15, v: 0.22 },
-    { t: 0.85, p: 495, d: 0.13, v: 0.24 },
-    { t: 1.01, p: 460, d: 0.14, v: 0.22 },
-    { t: 1.20, p: 410, d: 0.18, v: 0.20 },
+  const cackle = [
+    { t: 0.07, p: 495, d: 0.13, v: 0.25 },
+    { t: 0.24, p: 465, d: 0.13, v: 0.26 },
+    { t: 0.42, p: 435, d: 0.14, v: 0.25 },
+    { t: 0.60, p: 405, d: 0.14, v: 0.22 },
+    { t: 0.82, p: 515, d: 0.13, v: 0.25 },
+    { t: 0.98, p: 475, d: 0.14, v: 0.22 },
+    { t: 1.16, p: 425, d: 0.17, v: 0.20 },
   ];
 
-  // Third deeper belly laugh voice
-  const lowNotes = [
-    { t: 0.12, p: 175, d: 0.18, v: 0.30 },
-    { t: 0.34, p: 165, d: 0.18, v: 0.30 },
-    { t: 0.56, p: 155, d: 0.18, v: 0.28 },
-    { t: 0.82, p: 180, d: 0.17, v: 0.28 },
-    { t: 1.05, p: 150, d: 0.22, v: 0.25 },
+  const chuckle = [
+    { t: 0.11, p: 210, d: 0.17, v: 0.30 },
+    { t: 0.33, p: 198, d: 0.17, v: 0.30 },
+    { t: 0.55, p: 186, d: 0.17, v: 0.28 },
+    { t: 0.80, p: 215, d: 0.16, v: 0.28 },
+    { t: 1.02, p: 180, d: 0.20, v: 0.25 },
   ];
 
-  leadNotes.forEach((n) => scheduleHa(now + n.t, n.p, n.d, n.v, 0));
-  highNotes.forEach((n) => scheduleHa(now + n.t, n.p, n.d, n.v, 0.45));
-  lowNotes.forEach((n) => scheduleHa(now + n.t, n.p, n.d, n.v, -0.45));
+  lead.forEach((n) => syllable(now + n.t, n.p, n.d, n.v, 0));
+  cackle.forEach((n) => syllable(now + n.t, n.p, n.d, n.v, 0.4));
+  chuckle.forEach((n) => syllable(now + n.t, n.p, n.d, n.v, -0.4));
 
-  // Classic comedic descending "wah-wah" trombone tail at the end
-  const tailStart = now + 1.55;
-  const tromboneOsc = ctx.createOscillator();
-  const tromboneFilter = ctx.createBiquadFilter();
-  const tromboneGain = ctx.createGain();
+  // Short comedic sad-trombone tail
+  const tail = now + 1.5;
+  const tOsc = ctx.createOscillator();
+  const tFilter = ctx.createBiquadFilter();
+  const tGain = ctx.createGain();
+  tOsc.type = "sawtooth";
+  tOsc.frequency.setValueAtTime(246.94, tail);
+  tOsc.frequency.setValueAtTime(233.08, tail + 0.2);
+  tOsc.frequency.exponentialRampToValueAtTime(185.0, tail + 0.68);
 
-  tromboneOsc.type = "sawtooth";
-  tromboneOsc.frequency.setValueAtTime(233.08, tailStart); // Bb3
-  tromboneOsc.frequency.setValueAtTime(220.0, tailStart + 0.22); // A3
-  tromboneOsc.frequency.exponentialRampToValueAtTime(174.61, tailStart + 0.72); // F3 slide
+  tFilter.type = "lowpass";
+  tFilter.frequency.setValueAtTime(1100, tail);
+  tFilter.frequency.exponentialRampToValueAtTime(460, tail + 0.68);
 
-  tromboneFilter.type = "lowpass";
-  tromboneFilter.frequency.setValueAtTime(900, tailStart);
-  tromboneFilter.frequency.exponentialRampToValueAtTime(380, tailStart + 0.72);
+  tGain.gain.setValueAtTime(0.001, tail);
+  tGain.gain.linearRampToValueAtTime(0.18, tail + 0.03);
+  tGain.gain.setValueAtTime(0.15, tail + 0.42);
+  tGain.gain.exponentialRampToValueAtTime(0.001, tail + 0.72);
 
-  tromboneGain.gain.setValueAtTime(0.001, tailStart);
-  tromboneGain.gain.linearRampToValueAtTime(0.16, tailStart + 0.04);
-  tromboneGain.gain.setValueAtTime(0.14, tailStart + 0.45);
-  tromboneGain.gain.exponentialRampToValueAtTime(0.001, tailStart + 0.78);
-
-  tromboneOsc.connect(tromboneFilter);
-  tromboneFilter.connect(tromboneGain);
-  tromboneGain.connect(ctx.destination);
-
-  tromboneOsc.start(tailStart);
-  tromboneOsc.stop(tailStart + 0.82);
+  tOsc.connect(tFilter);
+  tFilter.connect(tGain);
+  tGain.connect(ctx.destination);
+  tOsc.start(tail);
+  tOsc.stop(tail + 0.75);
 }
 
-/**
- * Plays a cheerful fanfare chime when Motor Lublin wins.
- */
-function playVictoryChime() {
-  const ctx = ensureAudioContext();
+function playWinChime() {
+  const ctx = unlockAudioContext();
   if (!ctx) return;
 
-  const now = ctx.currentTime;
-  const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
-  notes.forEach((freq, i) => {
+  const now = ctx.currentTime + 0.02;
+  [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "triangle";
-    const start = now + i * 0.09;
+    const start = now + i * 0.085;
     osc.frequency.setValueAtTime(freq, start);
     gain.gain.setValueAtTime(0.001, start);
     gain.gain.linearRampToValueAtTime(0.18, start + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.4);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(start);
-    osc.stop(start + 0.48);
+    osc.stop(start + 0.42);
   });
-}
-
-function spawnLaughingEmojis() {
-  const container = document.getElementById("emoji-burst");
-  const emojis = ["😂", "🤣", "👹", "🔴", "💀"];
-  for (let i = 0; i < 18; i++) {
-    const el = document.createElement("span");
-    el.className = "floating-emoji";
-    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-    el.style.left = `${5 + Math.random() * 90}%`;
-    el.style.animationDelay = `${Math.random() * 0.65}s`;
-    el.style.fontSize = `${1.6 + Math.random() * 1.5}rem`;
-    container.appendChild(el);
-    setTimeout(() => el.remove(), 3400);
-  }
 }
 
 // --- Rendering ---
@@ -278,30 +260,24 @@ function renderNextMatch() {
   document.getElementById("home-team").textContent = m.homeTeam;
   document.getElementById("away-team").textContent = m.awayTeam;
 
-  const homeCrest = document.getElementById("home-crest");
-  const awayCrest = document.getElementById("away-crest");
-  homeCrest.textContent = getInitials(m.homeTeam);
-  awayCrest.textContent = getInitials(m.awayTeam);
-
   const motorIsHome = m.homeTeam.toLowerCase().includes("motor");
-  homeCrest.className = `crest ${motorIsHome ? "crest-motor" : "crest-opponent"}`;
-  awayCrest.className = `crest ${motorIsHome ? "crest-opponent" : "crest-motor"}`;
+  document.getElementById("home-dot").className = `kit-dot ${motorIsHome ? "kit-motor" : "kit-opp"}`;
+  document.getElementById("away-dot").className = `kit-dot ${motorIsHome ? "kit-opp" : "kit-motor"}`;
 
-  document.getElementById("next-date").textContent = formatDateLocal(m.kickoffUtc);
-  document.getElementById("next-time").textContent = formatTimeLocal(m.kickoffUtc);
+  document.getElementById("next-time").textContent = formatKickoffTime(m.kickoffUtc);
+  document.getElementById("next-date").textContent = formatShortDate(m.kickoffUtc);
   document.getElementById("next-venue").textContent = m.venue;
+  document.getElementById("tz-note").textContent = getTimezoneLabel();
 
   startCountdown(m.kickoffUtc);
 }
 
 function startCountdown(kickoffUtc) {
-  if (countdownInterval) clearInterval(countdownInterval);
+  if (countdownTimer) clearInterval(countdownTimer);
 
   function tick() {
-    const now = Date.now();
     const target = new Date(kickoffUtc).getTime();
-    const diff = target - now;
-
+    const diff = target - Date.now();
     if (Number.isNaN(target) || diff <= 0) {
       document.getElementById("cd-days").textContent = "00";
       document.getElementById("cd-hours").textContent = "00";
@@ -310,9 +286,9 @@ function startCountdown(kickoffUtc) {
       return;
     }
 
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const mins = Math.floor((diff / (1000 * 60)) % 60);
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff / 3600000) % 24);
+    const mins = Math.floor((diff / 60000) % 60);
     const secs = Math.floor((diff / 1000) % 60);
 
     document.getElementById("cd-days").textContent = String(days).padStart(2, "0");
@@ -322,172 +298,168 @@ function startCountdown(kickoffUtc) {
   }
 
   tick();
-  countdownInterval = setInterval(tick, 1000);
+  countdownTimer = setInterval(tick, 1000);
 }
 
-function renderLists() {
+function renderListsAndForm() {
+  // Header form strip (most recent 5)
+  const formStrip = document.getElementById("form-strip");
+  formStrip.innerHTML = "";
+  appState.recent.slice(0, 5).forEach((r) => {
+    const res = getMotorOutcome(r);
+    const pip = document.createElement("span");
+    pip.className = `form-pip pip-${res}`;
+    pip.textContent = res;
+    pip.title = `${r.home} ${r.homeScore}–${r.awayScore} ${r.away}`;
+    formStrip.appendChild(pip);
+  });
+
+  // Recent Results
+  const recentList = document.getElementById("recent-list");
+  recentList.innerHTML = "";
+  appState.recent.forEach((r) => {
+    const res = getMotorOutcome(r);
+    const li = document.createElement("li");
+    li.className = "match-row";
+    li.innerHTML = `
+      <div class="row-main">
+        <span class="row-teams">${r.home} vs ${r.away}</span>
+        <span class="row-meta">${formatCompactDate(r.date + "T12:00:00Z")} &middot; ${r.comp}</span>
+      </div>
+      <div class="row-right">
+        <span class="score-pill">${r.homeScore}–${r.awayScore}</span>
+        <span class="outcome-tag tag-${res}">${res}</span>
+      </div>
+    `;
+    recentList.appendChild(li);
+  });
+
+  // Upcoming Fixtures
   const upcomingList = document.getElementById("upcoming-list");
   upcomingList.innerHTML = "";
   appState.upcoming.forEach((f) => {
     const li = document.createElement("li");
-    li.className = "fixture-item";
+    li.className = "match-row";
     li.innerHTML = `
-      <div class="fixture-teams">
-        <span>${f.home} vs ${f.away}</span>
-        <span class="fixture-sub">${f.comp}</span>
+      <div class="row-main">
+        <span class="row-teams">${f.home} vs ${f.away}</span>
+        <span class="row-meta">${f.comp}</span>
       </div>
-      <span class="badge-date">${formatDateLocal(f.dateUtc)}</span>
+      <div class="row-right">
+        <span class="date-chip">${formatCompactDate(f.dateUtc)}</span>
+      </div>
     `;
     upcomingList.appendChild(li);
   });
-
-  const recentList = document.getElementById("recent-list");
-  recentList.innerHTML = "";
-  appState.recent.forEach((r) => {
-    const outcome = getMotorOutcome(r);
-    const li = document.createElement("li");
-    li.className = "fixture-item";
-    li.innerHTML = `
-      <div class="fixture-teams">
-        <span>${r.home} ${r.homeScore}–${r.awayScore} ${r.away}</span>
-        <span class="fixture-sub">${r.comp} • ${r.date}</span>
-      </div>
-      <span class="result-badge badge-${outcome}">${outcome}</span>
-    `;
-    recentList.appendChild(li);
-  });
 }
 
-// --- Verdict Button Logic ---
+// --- Verdict Interaction ---
 
-function revealVerdict() {
-  const override = document.getElementById("result-override").value;
-  const lastMatch = appState.recent[0];
-  let didWin = lastMatch ? getMotorOutcome(lastMatch) === "W" : false;
-  let scoreText = lastMatch
-    ? `Last match: ${lastMatch.home} ${lastMatch.homeScore}–${lastMatch.awayScore} ${lastMatch.away} (${lastMatch.date})`
-    : "No recent match found.";
+function showVerdict() {
+  const last = appState.recent[0];
+  const didWin = simulateWin ? true : last ? getMotorOutcome(last) === "W" : false;
 
-  if (override === "win") {
-    didWin = true;
-    scoreText = "Simulated win: Motor Lublin 3–1 Opponent";
-  } else if (override === "loss") {
-    didWin = false;
-    scoreText = "Simulated loss: Opponent 3–0 Motor Lublin";
-  }
-
-  const card = document.querySelector(".verdict-card");
-  const resultBox = document.getElementById("verdict-result");
-  const bigText = document.getElementById("verdict-big-text");
-  const manUtdBanner = document.getElementById("verdict-manutd");
-  const scoreline = document.getElementById("verdict-scoreline");
+  const panel = document.getElementById("verdict-panel");
+  const result = document.getElementById("verdict-result");
+  const answer = document.getElementById("verdict-answer");
+  const manUtd = document.getElementById("manutd-callout");
+  const detail = document.getElementById("verdict-detail");
   const replayBtn = document.getElementById("replay-laugh-btn");
 
-  resultBox.classList.remove("hidden");
-  scoreline.textContent = scoreText;
-
-  // Reset animations by cloning/reflowing
-  bigText.className = "verdict-big-text";
-  void bigText.offsetWidth;
+  result.classList.remove("hidden");
+  panel.classList.remove("is-yes", "is-no");
+  void panel.offsetWidth; // restart CSS animation
 
   if (didWin) {
-    document.body.classList.remove("mode-no");
-    card.classList.remove("state-no");
-    card.classList.add("state-yes");
-    bigText.textContent = "YES";
-    bigText.classList.add("is-yes");
-    manUtdBanner.classList.add("hidden");
+    panel.classList.add("is-yes");
+    answer.textContent = "YES";
+    manUtd.classList.add("hidden");
     replayBtn.classList.add("hidden");
-    playVictoryChime();
+    detail.textContent = simulateWin
+      ? "Simulated win — Motor Lublin 3–1 Opponent"
+      : `${last.home} ${last.homeScore}–${last.awayScore} ${last.away} (${last.date})`;
+    playWinChime();
   } else {
-    document.body.classList.add("mode-no");
-    card.classList.remove("state-yes");
-    card.classList.add("state-no");
-    bigText.textContent = "NO";
-    bigText.classList.add("is-no");
-    manUtdBanner.classList.remove("hidden");
+    panel.classList.add("is-no");
+    answer.textContent = "NO";
+    manUtd.classList.remove("hidden");
     replayBtn.classList.remove("hidden");
-    playLaughingSoundEffect();
-    spawnLaughingEmojis();
+    detail.textContent = last
+      ? `${last.home} ${last.homeScore}–${last.awayScore} ${last.away} · ${formatShortDate(last.date + "T12:00:00Z")}`
+      : "No recent win found.";
+    playLaughSound();
   }
 }
 
-function resetVerdict() {
-  const card = document.querySelector(".verdict-card");
-  document.body.classList.remove("mode-no");
-  card.classList.remove("state-no", "state-yes");
+function hideVerdict() {
+  const panel = document.getElementById("verdict-panel");
+  panel.classList.remove("is-yes", "is-no");
   document.getElementById("verdict-result").classList.add("hidden");
 }
 
-// --- Optional Live Sync via TheSportsDB Free Public API ---
+// --- Live Sync (TheSportsDB Free Tier) ---
 
-async function syncLiveSportsDB() {
-  const statusLabel = document.querySelector("#data-status .status-label");
-  const prevLabel = statusLabel.textContent;
-  statusLabel.textContent = "Syncing live...";
+async function syncSchedule() {
+  const btn = document.getElementById("sync-btn");
+  btn.textContent = "Refreshing...";
+  btn.disabled = true;
 
   try {
     const teamRes = await fetch("https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=Motor%20Lublin");
-    if (!teamRes.ok) throw new Error("Team lookup failed");
+    if (!teamRes.ok) throw new Error("Lookup failed");
     const teamJson = await teamRes.json();
     const team = teamJson?.teams?.find((t) => t.strTeam?.toLowerCase().includes("motor lublin"));
-    if (!team?.idTeam) throw new Error("Team ID not found");
+    if (!team?.idTeam) throw new Error("Team not found");
 
     const [nextRes, lastRes] = await Promise.all([
       fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsnext.php?id=${team.idTeam}`),
       fetch(`https://www.thesportsdb.com/api/v1/json/3/eventslast.php?id=${team.idTeam}`),
     ]);
 
-    let updated = false;
-
     if (nextRes.ok) {
       const nextJson = await nextRes.json();
-      const events = nextJson?.events;
-      if (Array.isArray(events) && events.length > 0) {
-        const first = events[0];
+      const first = nextJson?.events?.[0];
+      if (first) {
         const iso = first.strTimestamp || `${first.dateEvent}T${first.strTime || "16:00:00"}Z`;
-        if (new Date(iso).getTime() > Date.now() - 3600 * 1000) {
+        if (new Date(iso).getTime() > Date.now() - 3600000) {
           appState.nextMatch = {
             homeTeam: first.strHomeTeam,
             awayTeam: first.strAwayTeam,
-            competition: `${first.strLeague || "Ekstraklasa"}${first.intRound ? ` • Round ${first.intRound}` : ""}`,
+            competition: first.intRound ? `Round ${first.intRound}` : first.strLeague || "Ekstraklasa",
             kickoffUtc: iso.endsWith("Z") ? iso : `${iso}Z`,
             venue: first.strVenue || "Arena Lublin",
           };
-          updated = true;
         }
       }
     }
 
     if (lastRes.ok) {
       const lastJson = await lastRes.json();
-      const results = lastJson?.results;
-      if (Array.isArray(results) && results.length > 0) {
-        const mapped = results
-          .filter((r) => r.intHomeScore !== null && r.intAwayScore !== null)
-          .map((r) => ({
-            home: r.strHomeTeam,
-            away: r.strAwayTeam,
-            homeScore: Number(r.intHomeScore),
-            awayScore: Number(r.intAwayScore),
-            date: r.dateEvent,
-            comp: r.strLeague || "Ekstraklasa",
-          }));
-        if (mapped.length > 0) {
-          // Only overwrite if the live API data is at least as fresh as our verified schedule
-          if (mapped[0].date >= FALLBACK_DATA.recent[0].date) {
-            appState.recent = mapped;
-            updated = true;
-          }
-        }
+      const mapped = (lastJson?.results || [])
+        .filter((r) => r.intHomeScore !== null && r.intAwayScore !== null)
+        .map((r) => ({
+          home: r.strHomeTeam,
+          away: r.strAwayTeam,
+          homeScore: Number(r.intHomeScore),
+          awayScore: Number(r.intAwayScore),
+          date: r.dateEvent,
+          comp: r.strLeague || "Ekstraklasa",
+        }));
+      if (mapped.length > 0 && mapped[0].date >= FALLBACK_DATA.recent[0].date) {
+        appState.recent = mapped;
       }
     }
 
     renderNextMatch();
-    renderLists();
-    statusLabel.textContent = updated ? "Live API Synced" : "2026/27 Schedule (Up to Date)";
+    renderListsAndForm();
+    btn.textContent = "Up to date";
   } catch {
-    statusLabel.textContent = prevLabel || "2026/27 Schedule";
+    btn.textContent = "Refresh schedule";
+  } finally {
+    btn.disabled = false;
+    setTimeout(() => {
+      btn.textContent = "Refresh schedule";
+    }, 2200);
   }
 }
 
@@ -495,19 +467,32 @@ async function syncLiveSportsDB() {
 
 document.addEventListener("DOMContentLoaded", () => {
   renderNextMatch();
-  renderLists();
+  renderListsAndForm();
 
-  document.getElementById("check-win-btn").addEventListener("click", revealVerdict);
-  document.getElementById("hide-verdict-btn").addEventListener("click", resetVerdict);
-  document.getElementById("replay-laugh-btn").addEventListener("click", () => {
-    playLaughingSoundEffect();
-    spawnLaughingEmojis();
+  document.getElementById("check-win-btn").addEventListener("click", showVerdict);
+  document.getElementById("reset-verdict-btn").addEventListener("click", hideVerdict);
+  document.getElementById("replay-laugh-btn").addEventListener("click", playLaughSound);
+  document.getElementById("sync-btn").addEventListener("click", syncSchedule);
+
+  const simBtn = document.getElementById("toggle-sim-btn");
+  simBtn.addEventListener("click", () => {
+    simulateWin = !simulateWin;
+    simBtn.textContent = simulateWin ? "Back to real result" : "Test YES state";
+    showVerdict();
   });
-  document.getElementById("refresh-btn").addEventListener("click", syncLiveSportsDB);
-  document.getElementById("result-override").addEventListener("change", () => {
-    const resultBox = document.getElementById("verdict-result");
-    if (!resultBox.classList.contains("hidden")) {
-      revealVerdict();
-    }
+
+  // Mobile tabs
+  document.querySelectorAll(".tab-btn").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        const active = b.dataset.tab === target;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      document.querySelectorAll(".table-panel").forEach((p) => {
+        p.classList.toggle("active", p.dataset.panel === target);
+      });
+    });
   });
 });

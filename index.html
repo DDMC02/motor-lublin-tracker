@@ -2,147 +2,147 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Motor Lublin Match Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffd200" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Motor Lublin — Next Match</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="bg-glow" aria-hidden="true"></div>
+  <!-- Motor Lublin club stripe: Yellow / White / Blue -->
+  <div class="club-stripe" aria-hidden="true">
+    <span class="stripe-y"></span>
+    <span class="stripe-w"></span>
+    <span class="stripe-b"></span>
+  </div>
 
-  <main class="container">
-    <header class="site-header">
-      <div class="club-badge" aria-hidden="true">
-        <span class="badge-letter">M</span>
-      </div>
-      <div class="header-text">
-        <p class="eyebrow">PKO BP Ekstraklasa</p>
-        <h1>Motor Lublin Match Tracker</h1>
-      </div>
-      <div class="data-status" id="data-status" title="Data source status">
-        <span class="status-dot"></span>
-        <span class="status-label">2026/27 Schedule</span>
-      </div>
-    </header>
-
-    <!-- Next Match Hero Card -->
-    <section class="card next-match-card" aria-labelledby="next-match-heading">
-      <div class="card-top-row">
-        <span class="pill pill-yellow" id="next-match-heading">Next Match</span>
-        <span class="competition-meta" id="next-competition">Ekstraklasa &bull; Round 18</span>
-      </div>
-
-      <div class="matchup">
-        <div class="team team-home">
-          <div class="crest crest-motor" id="home-crest">ML</div>
-          <h2 class="team-name" id="home-team">Motor Lublin</h2>
-          <span class="team-tag">Home</span>
-        </div>
-
-        <div class="vs-block">
-          <span class="vs-pill">VS</span>
-          <time class="match-date" id="next-date">Loading...</time>
-          <span class="match-time" id="next-time"></span>
-          <span class="match-venue" id="next-venue">Arena Lublin</span>
-        </div>
-
-        <div class="team team-away">
-          <div class="crest crest-opponent" id="away-crest">WŁ</div>
-          <h2 class="team-name" id="away-team">Widzew Łódź</h2>
-          <span class="team-tag">Away</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <div class="brand-copy">
+          <span class="brand-name">Motor Lublin</span>
+          <span class="brand-league">PKO BP Ekstraklasa</span>
         </div>
       </div>
+      <div class="form-strip" id="form-strip" aria-label="Recent form (most recent first)"></div>
+    </div>
+  </header>
 
-      <div class="countdown" id="countdown" aria-label="Countdown to kickoff">
-        <div class="countdown-unit">
-          <span class="countdown-value" id="cd-days">--</span>
-          <span class="countdown-label">Days</span>
+  <main class="page">
+    <!-- Next Match Scoreboard -->
+    <section class="panel match-panel" aria-labelledby="next-label">
+      <div class="panel-header">
+        <span class="kicker" id="next-label">Next Fixture</span>
+        <span class="meta-right" id="next-competition">Round 18</span>
+      </div>
+
+      <div class="scoreboard">
+        <div class="side side-home">
+          <span class="kit-dot kit-motor" id="home-dot" aria-hidden="true"></span>
+          <h1 class="club-name" id="home-team">Motor Lublin</h1>
+          <span class="side-role">Home</span>
         </div>
-        <div class="countdown-sep">:</div>
-        <div class="countdown-unit">
-          <span class="countdown-value" id="cd-hours">--</span>
-          <span class="countdown-label">Hours</span>
+
+        <div class="kickoff-center">
+          <time class="kickoff-time" id="next-time">--:--</time>
+          <span class="kickoff-date" id="next-date">Loading...</span>
         </div>
-        <div class="countdown-sep">:</div>
-        <div class="countdown-unit">
-          <span class="countdown-value" id="cd-mins">--</span>
-          <span class="countdown-label">Mins</span>
+
+        <div class="side side-away">
+          <span class="kit-dot kit-opp" id="away-dot" aria-hidden="true"></span>
+          <span class="club-name" id="away-team">Widzew Łódź</span>
+          <span class="side-role">Away</span>
         </div>
-        <div class="countdown-sep">:</div>
-        <div class="countdown-unit">
-          <span class="countdown-value" id="cd-secs">--</span>
-          <span class="countdown-label">Secs</span>
+      </div>
+
+      <div class="match-footer">
+        <span class="venue-text" id="next-venue">Arena Lublin</span>
+        <div class="countdown-inline" id="countdown" aria-label="Countdown to kickoff">
+          <span class="cd-prefix">Kickoff in</span>
+          <span class="cd-digits">
+            <strong id="cd-days">00</strong>d
+            <strong id="cd-hours">00</strong>h
+            <strong id="cd-mins">00</strong>m
+            <strong id="cd-secs">00</strong>s
+          </span>
         </div>
       </div>
     </section>
 
-    <!-- Did Motor Win Their Last Match Section -->
-    <section class="card verdict-card" aria-labelledby="verdict-heading">
-      <h2 id="verdict-heading" class="section-title">Last Match Verdict</h2>
-      <p class="section-subtitle">
-        Find out if Motor Lublin actually got the three points in their most recent fixture.
-      </p>
-
-      <div class="verdict-actions">
-        <button id="check-win-btn" class="btn-primary" type="button">
-          <span class="btn-icon" aria-hidden="true">⚽</span>
-          <span>Did Motor win their last match?</span>
+    <!-- Verdict Block -->
+    <section class="panel verdict-panel" id="verdict-panel" aria-labelledby="verdict-label">
+      <div class="verdict-prompt">
+        <span class="kicker" id="verdict-label">Last Match Check</span>
+        <button id="check-win-btn" class="verdict-btn" type="button">
+          Did Motor win their last match?
         </button>
       </div>
 
-      <!-- Result Panel (hidden until clicked) -->
       <div id="verdict-result" class="verdict-result hidden" role="status" aria-live="polite">
-        <div id="verdict-big-text" class="verdict-big-text"></div>
-        <div id="verdict-manutd" class="manutd-banner hidden">
-          <span class="manutd-icon" aria-hidden="true">👹</span>
-          <span class="manutd-text">Manchester United better</span>
-          <span class="manutd-icon" aria-hidden="true">🔴</span>
+        <div id="verdict-answer" class="verdict-answer"></div>
+        <div id="manutd-callout" class="manutd-callout hidden">
+          Manchester United better
         </div>
-        <p id="verdict-scoreline" class="verdict-scoreline"></p>
-        <div class="verdict-controls">
-          <button id="replay-laugh-btn" class="btn-secondary hidden" type="button">
-            😂 Replay Laugh
+        <p id="verdict-detail" class="verdict-detail"></p>
+        <div class="verdict-actions">
+          <button id="replay-laugh-btn" class="btn-outline-light hidden" type="button">
+            Play laugh again
           </button>
-          <button id="hide-verdict-btn" class="btn-ghost" type="button">
-            Reset
+          <button id="reset-verdict-btn" class="btn-text-light" type="button">
+            Hide
           </button>
         </div>
       </div>
     </section>
 
-    <!-- Upcoming Fixtures & Recent Form -->
-    <div class="grid-two">
-      <section class="card list-card" aria-labelledby="upcoming-heading">
-        <h3 id="upcoming-heading" class="card-heading">Upcoming Fixtures</h3>
-        <ul class="fixture-list" id="upcoming-list"></ul>
-      </section>
-
-      <section class="card list-card" aria-labelledby="recent-heading">
-        <h3 id="recent-heading" class="card-heading">Recent Results</h3>
-        <ul class="fixture-list" id="recent-list"></ul>
-      </section>
-    </div>
-
-    <footer class="site-footer">
-      <div class="footer-tools">
-        <button id="refresh-btn" class="btn-tiny" type="button">↻ Sync Live API</button>
-        <label class="demo-toggle" title="Test both YES and NO outcomes">
-          <span>Preview mode:</span>
-          <select id="result-override" aria-label="Preview last match outcome">
-            <option value="actual" selected>Actual Result (2–2 Draw)</option>
-            <option value="win">Simulate Win (YES)</option>
-            <option value="loss">Simulate Loss (NO)</option>
-          </select>
-        </label>
+    <!-- Schedule & Results (Tabbed on mobile, 2-column on desktop) -->
+    <section class="schedule-section" aria-label="Fixtures and results">
+      <div class="mobile-tabs" role="tablist">
+        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="results">
+          Recent Results
+        </button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="upcoming">
+          Upcoming
+        </button>
       </div>
-      <p class="footer-note">Times automatically converted to your local timezone.</p>
-    </footer>
+
+      <div class="tables-grid">
+        <div class="panel table-panel active" data-panel="results">
+          <div class="panel-header">
+            <h2 class="kicker">Recent Results</h2>
+            <span class="meta-right">Last 5</span>
+          </div>
+          <ul class="match-list" id="recent-list"></ul>
+        </div>
+
+        <div class="panel table-panel" data-panel="upcoming">
+          <div class="panel-header">
+            <h2 class="kicker">Upcoming Fixtures</h2>
+            <span class="meta-right">2027</span>
+          </div>
+          <ul class="match-list" id="upcoming-list"></ul>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Floating laughing emojis container -->
-  <div id="emoji-burst" class="emoji-burst" aria-hidden="true"></div>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="tz-note" id="tz-note">Kickoff times shown in your local timezone</span>
+      <div class="footer-links">
+        <button id="sync-btn" class="link-btn" type="button">Refresh schedule</button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button id="toggle-sim-btn" class="link-btn" type="button" data-sim="actual">
+          Test YES state
+        </button>
+      </div>
+    </div>
+  </footer>
 
   <script src="app.js"></script>
 </body>
