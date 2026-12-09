@@ -8,7 +8,7 @@ A mobile-first matchday web app tracking **Motor Lublin's** Ekstraklasa schedule
 
 - **Next Motor Fixture & Live Countdown**: Shows Motor Lublin's upcoming Ekstraklasa match in your local timezone with a live ticking countdown. Tap the card to open the fixture preview with recent head-to-head results and a one-tap **Add to Calendar (`.ics`)** download.
 - **Last Match Verdict**:
-  - **NO**: Giant **NO**, **"Manchester United better"** callout, a live **"days since Motor Lublin last won"** counter, and selectable Web Audio sound effects (**Laugh Track**, **Crowd Cackle**, **Sad Trombone**, or **Muted**).
+  - **NO**: Giant **NO**, **"Manchester United better"** callout, a live **"days since Motor Lublin last won"** counter, and a synthesized **Sad Trombone** sound effect (with a mute toggle).
   - **YES**: Victory chime, **YES**, and **"Manchester United is still better"**.
   - **Shareable Receipt Card**: Generates a `1080×1080` PNG receipt card (`motor-verdict-receipt.png`) via your phone's native share sheet or direct download.
 - **Tale of the Tape (Motor Lublin vs. Manchester United)**:

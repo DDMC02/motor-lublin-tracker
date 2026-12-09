@@ -1,4 +1,4 @@
-const CACHE_NAME = "motor-vs-utd-v2";
+const CACHE_NAME = "motor-vs-utd-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",

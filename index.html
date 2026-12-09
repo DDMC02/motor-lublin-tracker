@@ -39,168 +39,166 @@
   </header>
 
   <main class="page">
-    <!-- Clickable Next Match Scoreboard -->
-    <section class="panel match-panel" aria-labelledby="next-label">
-      <div class="panel-header">
-        <span class="kicker" id="next-label">Next Motor Fixture</span>
-        <span class="meta-right" id="next-competition">Round 18</span>
-      </div>
-
-      <button type="button" id="next-match-trigger" class="scoreboard-btn" aria-label="Open next match preview and head to head">
-        <div class="scoreboard">
-          <div class="side side-home">
-            <span class="kit-dot kit-motor" id="home-dot" aria-hidden="true"></span>
-            <h1 class="club-name" id="home-team">Motor Lublin</h1>
-            <span class="side-role">Home</span>
-          </div>
-
-          <div class="kickoff-center">
-            <time class="kickoff-time" id="next-time">--:--</time>
-            <span class="kickoff-date" id="next-date">Loading...</span>
-          </div>
-
-          <div class="side side-away">
-            <span class="kit-dot kit-opp" id="away-dot" aria-hidden="true"></span>
-            <span class="club-name" id="away-team">Widzew Łódź</span>
-            <span class="side-role">Away</span>
-          </div>
-        </div>
-      </button>
-
-      <div class="match-footer">
-        <span class="venue-text" id="next-venue">Arena Lublin</span>
-        <div class="countdown-inline" id="countdown" aria-label="Countdown to kickoff">
-          <span class="cd-prefix">Kickoff in</span>
-          <span class="cd-digits">
-            <strong id="cd-days">00</strong>d
-            <strong id="cd-hours">00</strong>h
-            <strong id="cd-mins">00</strong>m
-            <strong id="cd-secs">00</strong>s
-          </span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Verdict Block -->
-    <section class="panel verdict-panel" id="verdict-panel" aria-labelledby="verdict-label">
-      <div class="verdict-prompt">
-        <div class="verdict-head">
-          <span class="kicker" id="verdict-label">Last Match Check</span>
-          <div class="sound-picker">
-            <label for="sound-mode" class="sr-only">Sound effect</label>
-            <select id="sound-mode" class="sound-select" aria-label="Sound effect mode">
-              <option value="laugh">Sound: Laugh Track</option>
-              <option value="cackle">Sound: Crowd Cackle</option>
-              <option value="trombone">Sound: Sad Trombone</option>
-              <option value="mute">Sound: Muted</option>
-            </select>
-          </div>
-        </div>
-        <button id="check-win-btn" class="verdict-btn" type="button">
-          Did Motor win their last match?
-        </button>
-      </div>
-
-      <div id="verdict-result" class="verdict-result hidden" role="status" aria-live="polite">
-        <div id="verdict-answer" class="verdict-answer"></div>
-        <div id="manutd-callout" class="manutd-callout hidden">
-          Manchester United better
-        </div>
-        <div id="drought-pill" class="drought-pill hidden"></div>
-        <p id="verdict-detail" class="verdict-detail"></p>
-        <div class="verdict-actions">
-          <button id="share-receipt-btn" class="btn-solid-light" type="button">
-            Share receipt
-          </button>
-          <button id="replay-laugh-btn" class="btn-outline-light hidden" type="button">
-            Play sound again
-          </button>
-          <button id="reset-verdict-btn" class="btn-text-light" type="button">
-            Hide
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Motor Lublin vs Manchester United Comparison -->
-    <section class="panel compare-panel" aria-labelledby="compare-label">
-      <div class="panel-header">
-        <h2 class="kicker" id="compare-label">Tale of the Tape</h2>
-        <span class="meta-right">Motor Lublin vs Man Utd</span>
-      </div>
-
-      <div class="compare-head">
-        <div class="compare-club compare-motor">
-          <span class="kit-dot kit-motor" aria-hidden="true"></span>
-          <span>Motor Lublin</span>
-        </div>
-        <span class="compare-vs-tag">VS</span>
-        <div class="compare-club compare-utd">
-          <span>Man United</span>
-          <span class="kit-dot kit-utd" aria-hidden="true"></span>
-        </div>
-      </div>
-
-      <div class="compare-rows" id="compare-rows"></div>
-
-      <div class="compare-footer" id="compare-footer">
-        Verdict: Manchester United clear by 68 major trophies.
-      </div>
-    </section>
-
-    <!-- Schedule, Results & League Table -->
-    <section class="schedule-section" aria-label="Results, upcoming fixtures, and table">
-      <div class="mobile-tabs" role="tablist">
-        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="results">
-          Results
-        </button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="upcoming">
-          Upcoming
-        </button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="table">
-          Table
-        </button>
-      </div>
-
-      <div class="tables-grid">
-        <div class="panel table-panel active" data-panel="results">
-          <div class="panel-header">
-            <h2 class="kicker">Recent Results</h2>
-            <span class="meta-right">Tap for stats</span>
-          </div>
-          <ul class="match-list" id="recent-list"></ul>
-        </div>
-
-        <div class="panel table-panel" data-panel="upcoming">
-          <div class="panel-header">
-            <h2 class="kicker">Upcoming Fixtures</h2>
-            <span class="meta-right">Tap for preview</span>
-          </div>
-          <ul class="match-list" id="upcoming-list"></ul>
-        </div>
-      </div>
-
-      <div class="panel table-panel standings-panel" data-panel="table">
+    <div class="col-main">
+      <!-- Clickable Next Match Scoreboard -->
+      <section class="panel match-panel" aria-labelledby="next-label">
         <div class="panel-header">
-          <h2 class="kicker">Ekstraklasa Table</h2>
-          <span class="meta-right">After Round 17</span>
+          <span class="kicker" id="next-label">Next Motor Fixture</span>
+          <span class="meta-right" id="next-competition">Round 18</span>
         </div>
-        <div class="standings-wrap">
-          <table class="standings-table">
-            <thead>
-              <tr>
-                <th scope="col" class="col-pos">#</th>
-                <th scope="col" class="col-team">Club</th>
-                <th scope="col" class="col-num">P</th>
-                <th scope="col" class="col-num">GD</th>
-                <th scope="col" class="col-pts">Pts</th>
-              </tr>
-            </thead>
-            <tbody id="standings-body"></tbody>
-          </table>
+
+        <button type="button" id="next-match-trigger" class="scoreboard-btn" aria-label="Open next match preview and head to head">
+          <div class="scoreboard">
+            <div class="side side-home">
+              <span class="kit-dot kit-motor" id="home-dot" aria-hidden="true"></span>
+              <h1 class="club-name" id="home-team">Motor Lublin</h1>
+              <span class="side-role">Home</span>
+            </div>
+
+            <div class="kickoff-center">
+              <time class="kickoff-time" id="next-time">--:--</time>
+              <span class="kickoff-date" id="next-date">Loading...</span>
+            </div>
+
+            <div class="side side-away">
+              <span class="kit-dot kit-opp" id="away-dot" aria-hidden="true"></span>
+              <span class="club-name" id="away-team">Widzew Łódź</span>
+              <span class="side-role">Away</span>
+            </div>
+          </div>
+        </button>
+
+        <div class="match-footer">
+          <span class="venue-text" id="next-venue">Arena Lublin</span>
+          <div class="countdown-inline" id="countdown" aria-label="Countdown to kickoff">
+            <span class="cd-prefix">Kickoff in</span>
+            <span class="cd-digits">
+              <strong id="cd-days">00</strong>d
+              <strong id="cd-hours">00</strong>h
+              <strong id="cd-mins">00</strong>m
+              <strong id="cd-secs">00</strong>s
+            </span>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <!-- Schedule, Results & League Table -->
+      <section class="schedule-section" aria-label="Results, upcoming fixtures, and table">
+        <div class="mobile-tabs" role="tablist">
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="results">
+            Results
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="upcoming">
+            Upcoming
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="table">
+            Table
+          </button>
+        </div>
+
+        <div class="tables-grid">
+          <div class="panel table-panel active" data-panel="results">
+            <div class="panel-header">
+              <h2 class="kicker">Recent Results</h2>
+              <span class="meta-right">Tap for stats</span>
+            </div>
+            <ul class="match-list" id="recent-list"></ul>
+          </div>
+
+          <div class="panel table-panel" data-panel="upcoming">
+            <div class="panel-header">
+              <h2 class="kicker">Upcoming Fixtures</h2>
+              <span class="meta-right">Tap for preview</span>
+            </div>
+            <ul class="match-list" id="upcoming-list"></ul>
+          </div>
+        </div>
+
+        <div class="panel table-panel standings-panel" data-panel="table">
+          <div class="panel-header">
+            <h2 class="kicker">Ekstraklasa Table</h2>
+            <span class="meta-right">After Round 17</span>
+          </div>
+          <div class="standings-wrap">
+            <table class="standings-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-pos">#</th>
+                  <th scope="col" class="col-team">Club</th>
+                  <th scope="col" class="col-num">P</th>
+                  <th scope="col" class="col-num">GD</th>
+                  <th scope="col" class="col-pts">Pts</th>
+                </tr>
+              </thead>
+              <tbody id="standings-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="col-rail" aria-label="Last match verdict and club comparison">
+      <!-- Verdict Block -->
+      <section class="panel verdict-panel" id="verdict-panel" aria-labelledby="verdict-label">
+        <div class="verdict-prompt">
+          <div class="verdict-head">
+            <span class="kicker" id="verdict-label">Last Match Check</span>
+            <button id="mute-btn" class="mute-btn" type="button" aria-pressed="false">
+              Sound: On
+            </button>
+          </div>
+          <button id="check-win-btn" class="verdict-btn" type="button">
+            Did Motor win their last match?
+          </button>
+        </div>
+
+        <div id="verdict-result" class="verdict-result hidden" role="status" aria-live="polite">
+          <div id="verdict-answer" class="verdict-answer"></div>
+          <div id="manutd-callout" class="manutd-callout hidden">
+            Manchester United better
+          </div>
+          <div id="drought-pill" class="drought-pill hidden"></div>
+          <p id="verdict-detail" class="verdict-detail"></p>
+          <div class="verdict-actions">
+            <button id="share-receipt-btn" class="btn-solid-light" type="button">
+              Share receipt
+            </button>
+            <button id="replay-laugh-btn" class="btn-outline-light hidden" type="button">
+              Play sound again
+            </button>
+            <button id="reset-verdict-btn" class="btn-text-light" type="button">
+              Hide
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Motor Lublin vs Manchester United Comparison -->
+      <section class="panel compare-panel" aria-labelledby="compare-label">
+        <div class="panel-header">
+          <h2 class="kicker" id="compare-label">Tale of the Tape</h2>
+          <span class="meta-right">Motor Lublin vs Man Utd</span>
+        </div>
+
+        <div class="compare-head">
+          <div class="compare-club compare-motor">
+            <span class="kit-dot kit-motor" aria-hidden="true"></span>
+            <span>Motor Lublin</span>
+          </div>
+          <span class="compare-vs-tag">VS</span>
+          <div class="compare-club compare-utd">
+            <span>Man United</span>
+            <span class="kit-dot kit-utd" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="compare-rows" id="compare-rows"></div>
+
+        <div class="compare-footer" id="compare-footer">
+          Verdict: Manchester United clear by 68 major trophies.
+        </div>
+      </section>
+    </aside>
   </main>
 
   <footer class="site-footer">

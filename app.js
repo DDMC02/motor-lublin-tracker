@@ -73,10 +73,8 @@ const I18N = {
     kickoffIn: "Kickoff in",
     lastMatchCheck: "Last Match Check",
     checkWinBtn: "Did Motor win their last match?",
-    soundLaugh: "Sound: Laugh Track",
-    soundCackle: "Sound: Crowd Cackle",
-    soundTrombone: "Sound: Sad Trombone",
-    soundMute: "Sound: Muted",
+    soundOn: "Sound: On",
+    soundMuted: "Sound: Muted",
     yesWord: "YES",
     noWord: "NO",
     shareReceipt: "Share receipt",
@@ -150,10 +148,8 @@ const I18N = {
     kickoffIn: "Początek za",
     lastMatchCheck: "Ostatni mecz Motoru",
     checkWinBtn: "Czy Motor wygrał ostatni mecz?",
-    soundLaugh: "Dźwięk: Śmiech",
-    soundCackle: "Dźwięk: Rechot tłumu",
-    soundTrombone: "Dźwięk: Smutny puzon",
-    soundMute: "Dźwięk: Wyciszony",
+    soundOn: "Dźwięk: Wł.",
+    soundMuted: "Dźwięk: Wyciszony",
     yesWord: "TAK",
     noWord: "NIE",
     shareReceipt: "Udostępnij paragon",
@@ -224,6 +220,7 @@ let appState = structuredClone(FALLBACK_DATA);
 let countdownTimer = null;
 let audioCtx = null;
 let currentLang = "en";
+let isMuted = false;
 
 function t() {
   return I18N[currentLang] || I18N.en;
@@ -336,12 +333,10 @@ function applyLanguage() {
   document.getElementById("replay-laugh-btn").textContent = dict.playAgain;
   document.getElementById("reset-verdict-btn").textContent = dict.hide;
 
-  const soundSel = document.getElementById("sound-mode");
-  if (soundSel) {
-    soundSel.options[0].textContent = dict.soundLaugh;
-    soundSel.options[1].textContent = dict.soundCackle;
-    soundSel.options[2].textContent = dict.soundTrombone;
-    soundSel.options[3].textContent = dict.soundMute;
+  const muteBtn = document.getElementById("mute-btn");
+  if (muteBtn) {
+    muteBtn.textContent = isMuted ? dict.soundMuted : dict.soundOn;
+    muteBtn.setAttribute("aria-pressed", String(isMuted));
   }
 
   document.getElementById("compare-label").textContent = dict.taleOfTape;
@@ -397,11 +392,7 @@ function applyLanguage() {
   }
 }
 
-// --- Web Audio Engine with Sound Modes + Mute ---
-
-function getSoundMode() {
-  return document.getElementById("sound-mode")?.value || "laugh";
-}
+// --- Web Audio Engine (Sad Trombone + Win Chime) ---
 
 function unlockAudioContext() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -451,131 +442,14 @@ function playSadTrombone(ctx, startOffset = 0) {
 }
 
 function playLaughSound() {
-  const mode = getSoundMode();
-  if (mode === "mute") return;
-
+  if (isMuted) return;
   const ctx = unlockAudioContext();
   if (!ctx) return;
-
-  if (mode === "trombone") {
-    playSadTrombone(ctx, 0);
-    return;
-  }
-
-  const now = ctx.currentTime + 0.02;
-  const noiseBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 2.2), ctx.sampleRate);
-  const channel = noiseBuffer.getChannelData(0);
-  for (let i = 0; i < channel.length; i++) {
-    channel[i] = (Math.random() * 2 - 1) * 0.5;
-  }
-
-  function syllable(start, pitch, dur, vol, pan = 0) {
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const f1 = ctx.createBiquadFilter();
-    const f2 = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
-
-    osc1.type = "sawtooth";
-    osc2.type = "triangle";
-
-    osc1.frequency.setValueAtTime(pitch * 1.14, start);
-    osc1.frequency.exponentialRampToValueAtTime(pitch * 0.84, start + dur);
-
-    osc2.frequency.setValueAtTime(pitch * 2.04, start);
-    osc2.frequency.exponentialRampToValueAtTime(pitch * 1.68, start + dur);
-
-    f1.type = "bandpass";
-    f1.frequency.setValueAtTime(820, start);
-    f1.Q.setValueAtTime(4.0, start);
-
-    f2.type = "bandpass";
-    f2.frequency.setValueAtTime(1420, start);
-    f2.Q.setValueAtTime(4.8, start);
-
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(vol, start + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
-
-    const noise = ctx.createBufferSource();
-    noise.buffer = noiseBuffer;
-    const nf = ctx.createBiquadFilter();
-    nf.type = "bandpass";
-    nf.frequency.setValueAtTime(1800, start);
-    nf.Q.setValueAtTime(1.6, start);
-    const ng = ctx.createGain();
-    ng.gain.setValueAtTime(0.0001, start);
-    ng.gain.linearRampToValueAtTime(vol * 0.42, start + 0.014);
-    ng.gain.exponentialRampToValueAtTime(0.001, start + dur * 0.6);
-
-    osc1.connect(f1);
-    osc2.connect(f2);
-    f1.connect(gain);
-    f2.connect(gain);
-    noise.connect(nf);
-    nf.connect(ng);
-    ng.connect(gain);
-
-    if (typeof ctx.createStereoPanner === "function") {
-      const panner = ctx.createStereoPanner();
-      panner.pan.setValueAtTime(pan, start);
-      gain.connect(panner);
-      panner.connect(ctx.destination);
-    } else {
-      gain.connect(ctx.destination);
-    }
-
-    osc1.start(start);
-    osc2.start(start);
-    noise.start(start);
-    osc1.stop(start + dur + 0.03);
-    osc2.stop(start + dur + 0.03);
-    noise.stop(start + dur + 0.03);
-  }
-
-  const speed = mode === "cackle" ? 0.82 : 1.0;
-  const pitchBoost = mode === "cackle" ? 1.22 : 1.0;
-
-  const lead = [
-    { t: 0.00, p: 340, d: 0.15, v: 0.46 },
-    { t: 0.18, p: 318, d: 0.15, v: 0.48 },
-    { t: 0.36, p: 295, d: 0.15, v: 0.46 },
-    { t: 0.54, p: 268, d: 0.16, v: 0.44 },
-    { t: 0.74, p: 360, d: 0.14, v: 0.46 },
-    { t: 0.90, p: 325, d: 0.14, v: 0.44 },
-    { t: 1.07, p: 285, d: 0.16, v: 0.40 },
-    { t: 1.26, p: 245, d: 0.21, v: 0.36 },
-  ];
-
-  const cackle = [
-    { t: 0.07, p: 495, d: 0.13, v: 0.27 },
-    { t: 0.24, p: 465, d: 0.13, v: 0.28 },
-    { t: 0.42, p: 435, d: 0.14, v: 0.27 },
-    { t: 0.60, p: 405, d: 0.14, v: 0.24 },
-    { t: 0.82, p: 515, d: 0.13, v: 0.27 },
-    { t: 0.98, p: 475, d: 0.14, v: 0.24 },
-    { t: 1.16, p: 425, d: 0.17, v: 0.22 },
-  ];
-
-  const chuckle = [
-    { t: 0.11, p: 210, d: 0.17, v: 0.30 },
-    { t: 0.33, p: 198, d: 0.17, v: 0.30 },
-    { t: 0.55, p: 186, d: 0.17, v: 0.28 },
-    { t: 0.80, p: 215, d: 0.16, v: 0.28 },
-    { t: 1.02, p: 180, d: 0.20, v: 0.25 },
-  ];
-
-  lead.forEach((n) => syllable(now + n.t * speed, n.p * pitchBoost, n.d * speed, n.v, 0));
-  cackle.forEach((n) => syllable(now + n.t * speed, n.p * pitchBoost, n.d * speed, n.v, 0.45));
-  chuckle.forEach((n) => syllable(now + n.t * speed, n.p * pitchBoost, n.d * speed, n.v, -0.45));
-
-  if (mode === "laugh") {
-    playSadTrombone(ctx, 1.48);
-  }
+  playSadTrombone(ctx, 0);
 }
 
 function playWinChime() {
-  if (getSoundMode() === "mute") return;
+  if (isMuted) return;
   const ctx = unlockAudioContext();
   if (!ctx) return;
 
@@ -1434,22 +1308,26 @@ async function syncSchedule() {
 // --- Boot ---
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Restore preferred language & sound mode
+  // Restore preferred language & mute state
   try {
     const savedLang = localStorage.getItem("motor_lang");
     if (savedLang === "en" || savedLang === "pl") currentLang = savedLang;
-    const savedSound = localStorage.getItem("motor_sound_mode");
-    const soundSelect = document.getElementById("sound-mode");
-    if (savedSound && soundSelect) soundSelect.value = savedSound;
+    isMuted = localStorage.getItem("motor_muted") === "true";
   } catch {
     // ignore storage errors
   }
 
-  document.getElementById("sound-mode")?.addEventListener("change", (e) => {
+  document.getElementById("mute-btn")?.addEventListener("click", () => {
+    isMuted = !isMuted;
     try {
-      localStorage.setItem("motor_sound_mode", e.target.value);
+      localStorage.setItem("motor_muted", String(isMuted));
     } catch {
       // ignore
+    }
+    const muteBtn = document.getElementById("mute-btn");
+    if (muteBtn) {
+      muteBtn.textContent = isMuted ? t().soundMuted : t().soundOn;
+      muteBtn.setAttribute("aria-pressed", String(isMuted));
     }
   });
 

@@ -82,9 +82,9 @@ body {
 }
 
 .topbar-inner {
-  max-width: 820px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0.85rem 1.25rem;
+  padding: 0.9rem 1.75rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -159,16 +159,52 @@ body {
 .pip-D { background: var(--draw-bg); color: var(--draw); }
 .pip-L { background: var(--loss-bg); color: var(--loss); }
 
-/* Main Container */
+/* Main Container — Wide 2-Column Editorial Dashboard on Desktop */
 .page {
   width: 100%;
-  max-width: 820px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 1.25rem 1.25rem 2rem;
+  padding: 1.5rem 1.75rem 2.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(340px, 1fr);
+  align-items: start;
+  gap: 1.35rem;
+  flex: 1;
+}
+
+.col-main,
+.col-rail {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  flex: 1;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+@media (max-width: 959px) {
+  .topbar-inner,
+  .footer-inner {
+    max-width: 820px;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  .page {
+    max-width: 820px;
+    padding: 1.25rem 1.25rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .col-main,
+  .col-rail {
+    display: contents;
+  }
+
+  .match-panel { order: 1; }
+  .verdict-panel { order: 2; }
+  .compare-panel { order: 3; }
+  .schedule-section { order: 4; }
 }
 
 /* Panels */
@@ -379,17 +415,27 @@ body {
   gap: 0.75rem;
 }
 
-.sound-select {
+.mute-btn {
   appearance: none;
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line-strong);
   border-radius: 4px;
-  padding: 0.32rem 0.65rem;
+  padding: 0.3rem 0.65rem;
   font-family: var(--font-body);
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mute-btn:hover {
+  border-color: var(--ink);
+}
+
+.mute-btn[aria-pressed="true"] {
+  color: var(--ink-secondary);
+  text-decoration: line-through;
 }
 
 .verdict-btn {
@@ -884,9 +930,9 @@ body {
 }
 
 .footer-inner {
-  max-width: 820px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0.95rem 1.25rem;
+  padding: 0.95rem 1.75rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
