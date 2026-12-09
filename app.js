@@ -25,7 +25,6 @@ const FALLBACK_DATA = {
 let appState = structuredClone(FALLBACK_DATA);
 let countdownTimer = null;
 let audioCtx = null;
-let simulateWin = false;
 
 // --- Formatting Helpers ---
 
@@ -357,7 +356,7 @@ function renderListsAndForm() {
 
 function showVerdict() {
   const last = appState.recent[0];
-  const didWin = simulateWin ? true : last ? getMotorOutcome(last) === "W" : false;
+  const didWin = last ? getMotorOutcome(last) === "W" : false;
 
   const panel = document.getElementById("verdict-panel");
   const result = document.getElementById("verdict-result");
@@ -373,15 +372,15 @@ function showVerdict() {
   if (didWin) {
     panel.classList.add("is-yes");
     answer.textContent = "YES";
-    manUtd.classList.add("hidden");
+    manUtd.textContent = "Manchester United is still better";
+    manUtd.classList.remove("hidden");
     replayBtn.classList.add("hidden");
-    detail.textContent = simulateWin
-      ? "Simulated win — Motor Lublin 3–1 Opponent"
-      : `${last.home} ${last.homeScore}–${last.awayScore} ${last.away} (${last.date})`;
+    detail.textContent = `${last.home} ${last.homeScore}–${last.awayScore} ${last.away} · ${formatShortDate(last.date + "T12:00:00Z")}`;
     playWinChime();
   } else {
     panel.classList.add("is-no");
     answer.textContent = "NO";
+    manUtd.textContent = "Manchester United better";
     manUtd.classList.remove("hidden");
     replayBtn.classList.remove("hidden");
     detail.textContent = last
@@ -473,13 +472,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("reset-verdict-btn").addEventListener("click", hideVerdict);
   document.getElementById("replay-laugh-btn").addEventListener("click", playLaughSound);
   document.getElementById("sync-btn").addEventListener("click", syncSchedule);
-
-  const simBtn = document.getElementById("toggle-sim-btn");
-  simBtn.addEventListener("click", () => {
-    simulateWin = !simulateWin;
-    simBtn.textContent = simulateWin ? "Back to real result" : "Test YES state";
-    showVerdict();
-  });
 
   // Mobile tabs
   document.querySelectorAll(".tab-btn").forEach((tab) => {
