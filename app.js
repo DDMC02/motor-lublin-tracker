@@ -52,9 +52,182 @@ const FALLBACK_DATA = {
   },
 };
 
+const TROPHY_BREAKDOWN = [
+  { key: "leagueTitles", motor: 0, utd: 20 },
+  { key: "faCup", motor: 0, utd: 13 },
+  { key: "leagueCup", motor: 0, utd: 6 },
+  { key: "ucl", motor: 0, utd: 3 },
+  { key: "uel", motor: 0, utd: 1 },
+  { key: "uefaOther", motor: 0, utd: 2 },
+  { key: "worldClub", motor: 0, utd: 2 },
+  { key: "communityShield", motor: 0, utd: 21 },
+];
+
+const I18N = {
+  en: {
+    locale: undefined,
+    brandLeague: "Ekstraklasa Tracker & Superiority Desk",
+    nextFixture: "Next Motor Fixture",
+    home: "Home",
+    away: "Away",
+    kickoffIn: "Kickoff in",
+    lastMatchCheck: "Last Match Check",
+    checkWinBtn: "Did Motor win their last match?",
+    soundLaugh: "Sound: Laugh Track",
+    soundCackle: "Sound: Crowd Cackle",
+    soundTrombone: "Sound: Sad Trombone",
+    soundMute: "Sound: Muted",
+    yesWord: "YES",
+    noWord: "NO",
+    shareReceipt: "Share receipt",
+    savedReceipt: "Saved PNG receipt",
+    sharedReceipt: "Receipt shared",
+    playAgain: "Play sound again",
+    hide: "Hide",
+    taleOfTape: "Tale of the Tape",
+    lastMatch: "Last Match",
+    daysSinceWin: "Days Since Win",
+    daysUnit: "days",
+    last5Form: "Last 5 Form",
+    nextMatch: "Next Match",
+    majorTrophies: "Major Trophies",
+    europeanCups: "European Cups",
+    stadiumCap: "Stadium Cap.",
+    tabResults: "Results",
+    tabUpcoming: "Upcoming",
+    tabTable: "Table",
+    recentResults: "Recent Results",
+    upcomingFixtures: "Upcoming Fixtures",
+    ekstraklasaTable: "Ekstraklasa Table",
+    tapForStats: "Tap for stats",
+    tapForPreview: "Tap for preview",
+    afterRound17: "After Round 17",
+    colClub: "Club",
+    colPlayed: "P",
+    colGd: "GD",
+    colPts: "Pts",
+    refreshSchedule: "Refresh schedule",
+    refreshing: "Refreshing...",
+    upToDate: "Up to date",
+    timesIn: "Times in",
+    localTz: "Kickoff times shown in your local timezone",
+    fullTime: "Full Time",
+    goals: "Goals",
+    matchStats: "Match Stats",
+    noStats: "Detailed match statistics are not available for this fixture yet.",
+    fixturePreview: "Fixture Preview",
+    dateKickoff: "Date & Kickoff",
+    stadium: "Stadium",
+    competition: "Competition",
+    tvBroadcast: "TV Broadcast",
+    venueRole: "Venue Role",
+    recentH2H: "Recent Head-to-Head",
+    addToCalendar: "Add to Calendar (.ics)",
+    trophyCabinet: "Trophy Cabinet",
+    trophySubtitle: "Official Major Honours",
+    trophyBreakdown: "Honours Breakdown",
+    trophyNote: "Motor Lublin are still searching for their first major top-flight or cup honour. Manchester United have 68.",
+    trophies: {
+      leagueTitles: "Top-Flight League Titles",
+      faCup: "FA Cup",
+      leagueCup: "EFL / League Cup",
+      ucl: "European Cup / Champions League",
+      uel: "UEFA Europa League",
+      uefaOther: "Cup Winners' & Super Cup",
+      worldClub: "Club World / Intercontinental",
+      communityShield: "FA Community Shield",
+    },
+    droughtFmt: (days, date, opp) => `${days} days since Motor Lublin last won (${date} vs ${opp})`,
+    verdictFooterFmt: (gap, dayDiff) =>
+      `Verdict: Manchester United clear by ${gap} major trophies${dayDiff > 0 ? ` and won ${dayDiff} days more recently.` : "."}`,
+  },
+  pl: {
+    locale: "pl-PL",
+    brandLeague: "Terminarz Ekstraklasy i Tabela Wyższości",
+    nextFixture: "Następny mecz Motoru",
+    home: "Dom",
+    away: "Wyjazd",
+    kickoffIn: "Początek za",
+    lastMatchCheck: "Ostatni mecz Motoru",
+    checkWinBtn: "Czy Motor wygrał ostatni mecz?",
+    soundLaugh: "Dźwięk: Śmiech",
+    soundCackle: "Dźwięk: Rechot tłumu",
+    soundTrombone: "Dźwięk: Smutny puzon",
+    soundMute: "Dźwięk: Wyciszony",
+    yesWord: "TAK",
+    noWord: "NIE",
+    shareReceipt: "Udostępnij paragon",
+    savedReceipt: "Zapisano obraz PNG",
+    sharedReceipt: "Udostępniono",
+    playAgain: "Odtwórz dźwięk",
+    hide: "Ukryj",
+    taleOfTape: "Porównanie klubów",
+    lastMatch: "Ostatni mecz",
+    daysSinceWin: "Dni od wygranej",
+    daysUnit: "dni",
+    last5Form: "Forma (5 meczów)",
+    nextMatch: "Następny mecz",
+    majorTrophies: "Trofea",
+    europeanCups: "Puchary Europy",
+    stadiumCap: "Pojemność",
+    tabResults: "Wyniki",
+    tabUpcoming: "Terminarz",
+    tabTable: "Tabela",
+    recentResults: "Ostatnie wyniki",
+    upcomingFixtures: "Nadchodzące mecze",
+    ekstraklasaTable: "Tabela Ekstraklasy",
+    tapForStats: "Kliknij po statystyki",
+    tapForPreview: "Kliknij po szczegóły",
+    afterRound17: "Po 17. kolejce",
+    colClub: "Klub",
+    colPlayed: "M",
+    colGd: "+/-",
+    colPts: "Pkt",
+    refreshSchedule: "Odśwież terminarz",
+    refreshing: "Odświeżanie...",
+    upToDate: "Aktualne",
+    timesIn: "Strefa czasowa:",
+    localTz: "Godziny meczów w Twojej strefie czasowej",
+    fullTime: "Koniec",
+    goals: "Bramki",
+    matchStats: "Statystyki meczu",
+    noStats: "Szczegółowe statystyki dla tego meczu nie są jeszcze dostępne.",
+    fixturePreview: "Zapowiedź meczu",
+    dateKickoff: "Data i godzina",
+    stadium: "Stadion",
+    competition: "Rozgrywki",
+    tvBroadcast: "Transmisja TV",
+    venueRole: "Miejsce",
+    recentH2H: "Ostatnie bezpośrednie mecze",
+    addToCalendar: "Dodaj do kalendarza (.ics)",
+    trophyCabinet: "Gablota z trofeami",
+    trophySubtitle: "Oficjalne główne trofea",
+    trophyBreakdown: "Zestawienie trofeów",
+    trophyNote: "Motor Lublin wciąż czeka na pierwsze główne trofeum. Manchester United ma ich 68.",
+    trophies: {
+      leagueTitles: "Mistrzostwo kraju",
+      faCup: "Puchar Anglii (FA Cup)",
+      leagueCup: "Puchar Ligi (EFL Cup)",
+      ucl: "Liga Mistrzów / Puchar Europy",
+      uel: "Liga Europy UEFA",
+      uefaOther: "Puchar Zdobywców i Superpuchar",
+      worldClub: "Klubowe MŚ / Puchar Interkont.",
+      communityShield: "Tarcza Wspólnoty",
+    },
+    droughtFmt: (days, date, opp) => `${days} dni od ostatniej wygranej Motoru (${date} z ${opp})`,
+    verdictFooterFmt: (gap, dayDiff) =>
+      `Werdykt: Manchester United wygrywa o ${gap} trofeów${dayDiff > 0 ? ` i wygrał mecz o ${dayDiff} dni później.` : "."}`,
+  },
+};
+
 let appState = structuredClone(FALLBACK_DATA);
 let countdownTimer = null;
 let audioCtx = null;
+let currentLang = "en";
+
+function t() {
+  return I18N[currentLang] || I18N.en;
+}
 
 // --- Formatting & Logic Helpers ---
 
@@ -71,8 +244,7 @@ function getDaysSince(dateStr) {
   if (!dateStr) return null;
   const then = new Date(dateStr + "T12:00:00Z").getTime();
   if (Number.isNaN(then)) return null;
-  const diffDays = Math.max(0, Math.floor((Date.now() - then) / 86400000));
-  return diffDays;
+  return Math.max(0, Math.floor((Date.now() - then) / 86400000));
 }
 
 function getLastMotorWin() {
@@ -82,7 +254,7 @@ function getLastMotorWin() {
 function formatShortDate(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(t().locale, {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -92,7 +264,7 @@ function formatShortDate(iso) {
 function formatFullDate(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(t().locale, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -103,7 +275,7 @@ function formatFullDate(iso) {
 function formatCompactDate(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(t().locale, {
     day: "numeric",
     month: "short",
   }).format(d);
@@ -112,7 +284,7 @@ function formatCompactDate(iso) {
 function formatKickoffTime(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "--:--";
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(t().locale, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -121,19 +293,20 @@ function formatKickoffTime(iso) {
 
 function formatDaysUntil(iso) {
   const diff = new Date(iso).getTime() - Date.now();
-  if (Number.isNaN(diff) || diff <= 0) return "Matchday";
+  if (Number.isNaN(diff) || diff <= 0) return currentLang === "pl" ? "Dzień meczowy" : "Matchday";
   const days = Math.floor(diff / 86400000);
   const hours = Math.floor((diff / 3600000) % 24);
-  if (days === 0) return `In ${hours}h`;
-  return `In ${days}d ${hours}h`;
+  const prefix = currentLang === "pl" ? "Za" : "In";
+  if (days === 0) return `${prefix} ${hours}h`;
+  return `${prefix} ${days}d ${hours}h`;
 }
 
 function getTimezoneLabel() {
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    return tz ? `Times in ${tz}` : "Times in your local timezone";
+    return tz ? `${t().timesIn} ${tz}` : t().localTz;
   } catch {
-    return "Times in your local timezone";
+    return t().localTz;
   }
 }
 
@@ -143,6 +316,85 @@ function escapeHtml(str) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+// --- Apply Static Language Strings ---
+
+function applyLanguage() {
+  const dict = t();
+  document.documentElement.lang = currentLang;
+
+  document.querySelector(".brand-league").textContent = dict.brandLeague;
+  document.getElementById("next-label").textContent = dict.nextFixture;
+  document.querySelector(".side-home .side-role").textContent = dict.home;
+  document.querySelector(".side-away .side-role").textContent = dict.away;
+  document.querySelector(".cd-prefix").textContent = dict.kickoffIn;
+
+  document.getElementById("verdict-label").textContent = dict.lastMatchCheck;
+  document.getElementById("check-win-btn").textContent = dict.checkWinBtn;
+  document.getElementById("share-receipt-btn").textContent = dict.shareReceipt;
+  document.getElementById("replay-laugh-btn").textContent = dict.playAgain;
+  document.getElementById("reset-verdict-btn").textContent = dict.hide;
+
+  const soundSel = document.getElementById("sound-mode");
+  if (soundSel) {
+    soundSel.options[0].textContent = dict.soundLaugh;
+    soundSel.options[1].textContent = dict.soundCackle;
+    soundSel.options[2].textContent = dict.soundTrombone;
+    soundSel.options[3].textContent = dict.soundMute;
+  }
+
+  document.getElementById("compare-label").textContent = dict.taleOfTape;
+
+  const tabs = document.querySelectorAll(".tab-btn");
+  if (tabs.length >= 3) {
+    tabs[0].textContent = dict.tabResults;
+    tabs[1].textContent = dict.tabUpcoming;
+    tabs[2].textContent = dict.tabTable;
+  }
+
+  const resPanel = document.querySelector('[data-panel="results"]');
+  if (resPanel) {
+    resPanel.querySelector(".kicker").textContent = dict.recentResults;
+    resPanel.querySelector(".meta-right").textContent = dict.tapForStats;
+  }
+
+  const upPanel = document.querySelector('[data-panel="upcoming"]');
+  if (upPanel) {
+    upPanel.querySelector(".kicker").textContent = dict.upcomingFixtures;
+    upPanel.querySelector(".meta-right").textContent = dict.tapForPreview;
+  }
+
+  const tblPanel = document.querySelector('[data-panel="table"]');
+  if (tblPanel) {
+    tblPanel.querySelector(".kicker").textContent = dict.ekstraklasaTable;
+    tblPanel.querySelector(".meta-right").textContent = dict.afterRound17;
+    const ths = tblPanel.querySelectorAll("thead th");
+    if (ths.length >= 5) {
+      ths[1].textContent = dict.colClub;
+      ths[2].textContent = dict.colPlayed;
+      ths[3].textContent = dict.colGd;
+      ths[4].textContent = dict.colPts;
+    }
+  }
+
+  document.getElementById("sync-btn").textContent = dict.refreshSchedule;
+  document.getElementById("tz-note").textContent = getTimezoneLabel();
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    const active = btn.dataset.lang === currentLang;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+
+  renderNextMatch();
+  renderComparison();
+  renderListsAndTable();
+
+  // Refresh verdict copy if currently visible (without replaying sound)
+  if (!document.getElementById("verdict-result").classList.contains("hidden")) {
+    showVerdict({ silent: true });
+  }
 }
 
 // --- Web Audio Engine with Sound Modes + Mute ---
@@ -344,6 +596,129 @@ function playWinChime() {
   });
 }
 
+// --- Shareable "Receipt" PNG Generator ---
+
+function generateReceiptCanvas() {
+  const last = appState.recent[0];
+  const didWin = last ? getMotorOutcome(last) === "W" : false;
+  const lastWin = getLastMotorWin();
+  const days = lastWin ? getDaysSince(lastWin.date) : null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1080;
+  const ctx = canvas.getContext("2d");
+
+  // Background
+  ctx.fillStyle = didWin ? "#15803d" : "#c70101";
+  ctx.fillRect(0, 0, 1080, 1080);
+
+  // Top 4-color club stripe
+  const stripeColors = ["#ffd200", "#ffffff", "#0052a5", "#121417"];
+  stripeColors.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(i * 270, 0, 270, 22);
+  });
+
+  // Inner editorial border
+  ctx.strokeStyle = "#121417";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(48, 64, 984, 952);
+
+  // Top kicker
+  ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+  ctx.font = '700 34px "DM Sans", sans-serif';
+  ctx.textAlign = "center";
+  ctx.fillText(t().checkWinBtn.toUpperCase(), 540, 165);
+
+  // Giant YES / NO with hard ink drop shadow
+  const word = didWin ? t().yesWord : t().noWord;
+  ctx.font = '900 320px "Barlow Condensed", Impact, sans-serif';
+  ctx.fillStyle = "#121417";
+  ctx.fillText(word, 554, 494);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(word, 540, 480);
+
+  // Black-and-gold Manchester United banner
+  const bannerText = didWin ? "MANCHESTER UNITED IS STILL BETTER" : "MANCHESTER UNITED BETTER";
+  const bannerW = didWin ? 860 : 720;
+  const bannerX = (1080 - bannerW) / 2;
+  ctx.fillStyle = "#121417";
+  ctx.fillRect(bannerX, 555, bannerW, 112);
+  ctx.strokeStyle = "#fbe122";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(bannerX, 555, bannerW, 112);
+
+  ctx.fillStyle = "#fbe122";
+  ctx.font = `800 ${didWin ? 46 : 54}px "Barlow Condensed", Impact, sans-serif`;
+  ctx.fillText(bannerText, 540, 628);
+
+  // Drought line (if NO)
+  if (!didWin && days !== null && lastWin) {
+    const opp = lastWin.home.includes("Motor") ? lastWin.away : lastWin.home;
+    const droughtLine = t().droughtFmt(days, formatCompactDate(lastWin.date + "T12:00:00Z"), opp);
+    ctx.fillStyle = "rgba(18, 20, 23, 0.42)";
+    ctx.fillRect(140, 718, 800, 66);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = '700 28px "DM Sans", sans-serif';
+    ctx.fillText(droughtLine, 540, 761);
+  }
+
+  // Last match scoreline
+  if (last) {
+    const scoreLine = `${last.home} ${last.homeScore}–${last.awayScore} ${last.away} · ${formatShortDate(last.date + "T12:00:00Z")}`;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+    ctx.font = '600 32px "DM Sans", sans-serif';
+    ctx.fillText(scoreLine, 540, 858);
+  }
+
+  // Footer stamp
+  ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+  ctx.font = '500 24px "DM Sans", sans-serif';
+  ctx.fillText("ddmc02.github.io/motor-lublin-tracker", 540, 962);
+
+  return canvas;
+}
+
+async function shareVerdictReceipt() {
+  const btn = document.getElementById("share-receipt-btn");
+  const originalLabel = t().shareReceipt;
+  const canvas = generateReceiptCanvas();
+
+  try {
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("Blob failed");
+    const file = new File([blob], "motor-verdict-receipt.png", { type: "image/png" });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        title: "Motor Lublin vs Manchester United",
+        text: "Did Motor win their last match? Manchester United better.",
+        files: [file],
+      });
+      btn.textContent = t().sharedReceipt;
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "motor-verdict-receipt.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      btn.textContent = t().savedReceipt;
+    }
+  } catch (err) {
+    if (err?.name !== "AbortError") {
+      btn.textContent = t().savedReceipt;
+    }
+  } finally {
+    setTimeout(() => {
+      btn.textContent = originalLabel;
+    }, 2200);
+  }
+}
+
 // --- Calendar (.ics) Export ---
 
 function downloadCalendarInvite(fixture) {
@@ -446,7 +821,62 @@ function attachSwipeToDismiss() {
   });
 }
 
+function openTrophyCabinet() {
+  const dict = t();
+  const motorTotal = appState.motorClub?.majorTrophies ?? 0;
+  const utdTotal = appState.manUtd?.majorTrophies ?? 68;
+
+  const rows = TROPHY_BREAKDOWN.map((item) => {
+    const label = dict.trophies[item.key] || item.key;
+    const maxVal = Math.max(item.motor, item.utd, 1);
+    const mPct = Math.round((item.motor / maxVal) * 100);
+    const uPct = Math.round((item.utd / maxVal) * 100);
+
+    return `
+      <div class="stat-row">
+        <div class="stat-values">
+          <span class="stat-num">${item.motor}</span>
+          <span class="stat-label">${escapeHtml(label)}</span>
+          <span class="stat-num is-right">${item.utd}</span>
+        </div>
+        <div class="stat-bars">
+          <div class="bar-track is-left">
+            <div class="bar-fill bar-motor" style="width: ${mPct}%"></div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill bar-utd" style="width: ${uPct}%"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const html = `
+    <div class="trophy-summary">
+      <div>
+        <span class="trophy-big">${motorTotal}</span>
+        <span class="trophy-club-sub">Motor Lublin</span>
+      </div>
+      <span class="compare-vs-tag" id="modal-title">VS</span>
+      <div>
+        <span class="trophy-big is-utd">${utdTotal}</span>
+        <span class="trophy-club-sub">Man United</span>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="modal-section-title">${escapeHtml(dict.trophyBreakdown)}</h3>
+      <div class="stats-list">${rows}</div>
+    </div>
+
+    <p class="preview-note">${escapeHtml(dict.trophyNote)}</p>
+  `;
+
+  openModal(`${dict.trophyCabinet} · ${dict.trophySubtitle}`, html);
+}
+
 function openResultDetails(match) {
+  const dict = t();
   const motorIsHome = match.home.toLowerCase().includes("motor");
   const homeBarClass = motorIsHome ? "bar-motor" : "bar-opp";
   const awayBarClass = motorIsHome ? "bar-opp" : "bar-motor";
@@ -462,7 +892,7 @@ function openResultDetails(match) {
 
     goalsHtml = `
       <div>
-        <h3 class="modal-section-title">Goals</h3>
+        <h3 class="modal-section-title">${escapeHtml(dict.goals)}</h3>
         <div class="goals-grid">
           <ul class="goals-col is-home">${homeGoals || '<li class="goal-min">—</li>'}</ul>
           <ul class="goals-col">${awayGoals || '<li class="goal-min">—</li>'}</ul>
@@ -504,12 +934,12 @@ function openResultDetails(match) {
 
     statsHtml = `
       <div>
-        <h3 class="modal-section-title">Match Stats</h3>
+        <h3 class="modal-section-title">${escapeHtml(dict.matchStats)}</h3>
         <div class="stats-list">${rows}</div>
       </div>
     `;
   } else {
-    statsHtml = `<p class="preview-note">Detailed match statistics are not available for this fixture yet.</p>`;
+    statsHtml = `<p class="preview-note">${escapeHtml(dict.noStats)}</p>`;
   }
 
   const kicker = `${match.comp}${match.round ? ` · ${match.round}` : ""}`;
@@ -521,7 +951,7 @@ function openResultDetails(match) {
       </div>
       <div class="modal-score-box">
         <span class="modal-score-val">${match.homeScore}–${match.awayScore}</span>
-        <span class="modal-score-status">Full Time</span>
+        <span class="modal-score-status">${escapeHtml(dict.fullTime)}</span>
       </div>
       <div class="modal-team is-away">
         <span class="kit-dot ${motorIsHome ? "kit-opp" : "kit-motor"}"></span>
@@ -537,6 +967,7 @@ function openResultDetails(match) {
 }
 
 function openUpcomingDetails(fixture) {
+  const dict = t();
   const home = fixture.home || fixture.homeTeam;
   const away = fixture.away || fixture.awayTeam;
   const iso = fixture.dateUtc || fixture.kickoffUtc;
@@ -563,7 +994,7 @@ function openUpcomingDetails(fixture) {
       .join("");
     h2hHtml = `
       <div>
-        <h3 class="modal-section-title">Recent Head-to-Head</h3>
+        <h3 class="modal-section-title">${escapeHtml(dict.recentH2H)}</h3>
         <ul class="h2h-list">${items}</ul>
       </div>
     `;
@@ -587,20 +1018,20 @@ function openUpcomingDetails(fixture) {
 
     <div class="info-grid">
       <div class="info-cell span-2">
-        <span class="info-label">Date &amp; Kickoff</span>
+        <span class="info-label">${escapeHtml(dict.dateKickoff)}</span>
         <span class="info-val">${escapeHtml(formatFullDate(iso))} · ${escapeHtml(formatKickoffTime(iso))}</span>
       </div>
       <div class="info-cell span-2">
-        <span class="info-label">Stadium</span>
+        <span class="info-label">${escapeHtml(dict.stadium)}</span>
         <span class="info-val">${escapeHtml(venueDisplay)}</span>
       </div>
       <div class="info-cell">
-        <span class="info-label">Competition</span>
+        <span class="info-label">${escapeHtml(dict.competition)}</span>
         <span class="info-val">${escapeHtml(fixture.comp || "PKO BP Ekstraklasa")}</span>
       </div>
       <div class="info-cell">
-        <span class="info-label">${fixture.broadcast ? "TV Broadcast" : "Venue Role"}</span>
-        <span class="info-val">${escapeHtml(fixture.broadcast || (homeIsMotor || homeIsUtd ? "Home" : "Away"))}</span>
+        <span class="info-label">${escapeHtml(fixture.broadcast ? dict.tvBroadcast : dict.venueRole)}</span>
+        <span class="info-val">${escapeHtml(fixture.broadcast || (homeIsMotor || homeIsUtd ? dict.home : dict.away))}</span>
       </div>
     </div>
 
@@ -608,11 +1039,11 @@ function openUpcomingDetails(fixture) {
     ${fixture.note ? `<p class="preview-note">${escapeHtml(fixture.note)}</p>` : ""}
 
     <button id="modal-calendar-btn" class="calendar-btn" type="button">
-      Add to Calendar (.ics)
+      ${escapeHtml(dict.addToCalendar)}
     </button>
   `;
 
-  openModal(`Fixture Preview · ${roundLabel}`, html);
+  openModal(`${dict.fixturePreview} · ${roundLabel}`, html);
 
   const calBtn = document.getElementById("modal-calendar-btn");
   if (calBtn) {
@@ -670,6 +1101,7 @@ function startCountdown(kickoffUtc) {
 }
 
 function renderComparison() {
+  const dict = t();
   const motorLast = appState.recent[0];
   const motorLastWin = getLastMotorWin();
   const motorDays = motorLastWin ? getDaysSince(motorLastWin.date) : null;
@@ -700,17 +1132,17 @@ function renderComparison() {
   container.innerHTML = `
     <div class="compare-row">
       <div class="compare-val">${escapeHtml(motorLastScore)}</div>
-      <div class="compare-label">Last Match</div>
+      <div class="compare-label">${escapeHtml(dict.lastMatch)}</div>
       <div class="compare-val is-right is-winner">${escapeHtml(utdLastScore)}</div>
     </div>
     <div class="compare-row">
-      <div class="compare-val">${motorDays !== null ? `${motorDays} days` : "—"}</div>
-      <div class="compare-label">Days Since Win</div>
-      <div class="compare-val is-right is-winner">${utdDays !== null ? `${utdDays} days` : "—"}</div>
+      <div class="compare-val">${motorDays !== null ? `${motorDays} ${dict.daysUnit}` : "—"}</div>
+      <div class="compare-label">${escapeHtml(dict.daysSinceWin)}</div>
+      <div class="compare-val is-right is-winner">${utdDays !== null ? `${utdDays} ${dict.daysUnit}` : "—"}</div>
     </div>
     <div class="compare-row">
       <div class="compare-val">${formPips(motorForm)}</div>
-      <div class="compare-label">Last 5 Form</div>
+      <div class="compare-label">${escapeHtml(dict.last5Form)}</div>
       <div class="compare-val is-right">${formPips(utd.form || [])}</div>
     </div>
     <div class="compare-row">
@@ -719,7 +1151,7 @@ function renderComparison() {
           ${escapeHtml(motorNextOpp)} · ${escapeHtml(formatCompactDate(appState.nextMatch.kickoffUtc))}
         </button>
       </div>
-      <div class="compare-label">Next Match</div>
+      <div class="compare-label">${escapeHtml(dict.nextMatch)}</div>
       <div class="compare-val is-right">
         <button type="button" class="compare-link-btn" id="cmp-utd-next">
           ${escapeHtml(utdNextOpp)} · ${escapeHtml(formatCompactDate(utd.nextMatch.kickoffUtc))}
@@ -727,32 +1159,40 @@ function renderComparison() {
       </div>
     </div>
     <div class="compare-row">
-      <div class="compare-val">${motorClub.majorTrophies}</div>
-      <div class="compare-label">Major Trophies</div>
-      <div class="compare-val is-right is-winner">${utd.majorTrophies}</div>
+      <div class="compare-val">
+        <button type="button" class="compare-link-btn" id="cmp-trophies-motor">${motorClub.majorTrophies}</button>
+      </div>
+      <div class="compare-label">
+        <button type="button" class="compare-link-btn" id="cmp-trophies-label">${escapeHtml(dict.majorTrophies)} &rsaquo;</button>
+      </div>
+      <div class="compare-val is-right is-winner">
+        <button type="button" class="compare-link-btn" id="cmp-trophies-utd">${utd.majorTrophies}</button>
+      </div>
     </div>
     <div class="compare-row">
       <div class="compare-val">${motorClub.europeanCups}</div>
-      <div class="compare-label">European Cups</div>
+      <div class="compare-label">${escapeHtml(dict.europeanCups)}</div>
       <div class="compare-val is-right is-winner">${utd.europeanCups}</div>
     </div>
     <div class="compare-row">
       <div class="compare-val">${escapeHtml(motorClub.capacity)}</div>
-      <div class="compare-label">Stadium Cap.</div>
+      <div class="compare-label">${escapeHtml(dict.stadiumCap)}</div>
       <div class="compare-val is-right is-winner">${escapeHtml(utd.capacity)}</div>
     </div>
   `;
 
   document.getElementById("cmp-motor-next")?.addEventListener("click", () => openUpcomingDetails(appState.nextMatch));
   document.getElementById("cmp-utd-next")?.addEventListener("click", () => openUpcomingDetails(utd.nextMatch));
+  ["cmp-trophies-motor", "cmp-trophies-label", "cmp-trophies-utd"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("click", openTrophyCabinet);
+  });
 
   const trophyGap = utd.majorTrophies - motorClub.majorTrophies;
-  document.getElementById("compare-footer").textContent =
-    `Verdict: Manchester United clear by ${trophyGap} major trophies${motorDays !== null && utdDays !== null && utdDays < motorDays ? ` and won ${motorDays - utdDays} days more recently.` : "."}`;
+  const dayDiff = motorDays !== null && utdDays !== null ? motorDays - utdDays : 0;
+  document.getElementById("compare-footer").textContent = dict.verdictFooterFmt(trophyGap, dayDiff);
 }
 
 function renderListsAndTable() {
-  // Header form strip
   const formStrip = document.getElementById("form-strip");
   formStrip.innerHTML = "";
   appState.recent.slice(0, 5).forEach((r) => {
@@ -764,7 +1204,6 @@ function renderListsAndTable() {
     formStrip.appendChild(pip);
   });
 
-  // Recent Results
   const recentList = document.getElementById("recent-list");
   recentList.innerHTML = "";
   appState.recent.forEach((r) => {
@@ -775,7 +1214,7 @@ function renderListsAndTable() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "match-row-btn";
-    btn.setAttribute("aria-label", `View match stats for ${r.home} ${r.homeScore}-${r.awayScore} ${r.away}`);
+    btn.setAttribute("aria-label", `${r.home} ${r.homeScore}-${r.awayScore} ${r.away}`);
     btn.innerHTML = `
       <div class="row-main">
         <span class="row-teams">${escapeHtml(r.home)} vs ${escapeHtml(r.away)}</span>
@@ -792,7 +1231,6 @@ function renderListsAndTable() {
     recentList.appendChild(li);
   });
 
-  // Upcoming Fixtures
   const upcomingList = document.getElementById("upcoming-list");
   upcomingList.innerHTML = "";
   appState.upcoming.forEach((f) => {
@@ -802,7 +1240,7 @@ function renderListsAndTable() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "match-row-btn";
-    btn.setAttribute("aria-label", `View fixture details for ${f.home} vs ${f.away}`);
+    btn.setAttribute("aria-label", `${f.home} vs ${f.away}`);
     btn.innerHTML = `
       <div class="row-main">
         <span class="row-teams">${escapeHtml(f.home)} vs ${escapeHtml(f.away)}</span>
@@ -818,7 +1256,6 @@ function renderListsAndTable() {
     upcomingList.appendChild(li);
   });
 
-  // Ekstraklasa Standings Table
   const tbody = document.getElementById("standings-body");
   tbody.innerHTML = "";
   let prevPos = 0;
@@ -835,7 +1272,7 @@ function renderListsAndTable() {
     if (row.isMotor) tr.className = "is-motor-row";
     tr.innerHTML = `
       <td class="col-pos">${row.pos}</td>
-      <td class="col-team">${row.zone === "europe" ? '<span class="zone-dot" title="European qualification"></span>' : ""}${escapeHtml(row.team)}</td>
+      <td class="col-team">${row.zone === "europe" ? '<span class="zone-dot"></span>' : ""}${escapeHtml(row.team)}</td>
       <td class="col-num">${row.played}</td>
       <td class="col-num">${escapeHtml(row.gd)}</td>
       <td class="col-pts">${row.pts}</td>
@@ -846,7 +1283,8 @@ function renderListsAndTable() {
 
 // --- Verdict Interaction ---
 
-function showVerdict() {
+function showVerdict(opts = {}) {
+  const dict = t();
   const last = appState.recent[0];
   const didWin = last ? getMotorOutcome(last) === "W" : false;
 
@@ -860,20 +1298,20 @@ function showVerdict() {
 
   result.classList.remove("hidden");
   panel.classList.remove("is-yes", "is-no");
-  void panel.offsetWidth;
+  if (!opts.silent) void panel.offsetWidth;
 
   if (didWin) {
     panel.classList.add("is-yes");
-    answer.textContent = "YES";
+    answer.textContent = dict.yesWord;
     manUtd.textContent = "Manchester United is still better";
     manUtd.classList.remove("hidden");
     drought.classList.add("hidden");
     replayBtn.classList.add("hidden");
     detail.textContent = `${last.home} ${last.homeScore}–${last.awayScore} ${last.away} · ${formatShortDate(last.date + "T12:00:00Z")}`;
-    playWinChime();
+    if (!opts.silent) playWinChime();
   } else {
     panel.classList.add("is-no");
-    answer.textContent = "NO";
+    answer.textContent = dict.noWord;
     manUtd.textContent = "Manchester United better";
     manUtd.classList.remove("hidden");
     replayBtn.classList.remove("hidden");
@@ -882,7 +1320,7 @@ function showVerdict() {
     const days = lastWin ? getDaysSince(lastWin.date) : null;
     if (days !== null) {
       const opp = lastWin.home.includes("Motor") ? lastWin.away : lastWin.home;
-      drought.textContent = `${days} days since Motor Lublin last won (${formatCompactDate(lastWin.date + "T12:00:00Z")} vs ${opp})`;
+      drought.textContent = dict.droughtFmt(days, formatCompactDate(lastWin.date + "T12:00:00Z"), opp);
       drought.classList.remove("hidden");
     } else {
       drought.classList.add("hidden");
@@ -890,12 +1328,14 @@ function showVerdict() {
 
     detail.textContent = last
       ? `${last.home} ${last.homeScore}–${last.awayScore} ${last.away} · ${formatShortDate(last.date + "T12:00:00Z")}`
-      : "No recent win found.";
+      : "";
 
-    if (typeof navigator.vibrate === "function") {
-      navigator.vibrate([45, 30, 45]);
+    if (!opts.silent) {
+      if (typeof navigator.vibrate === "function") {
+        navigator.vibrate([45, 30, 45]);
+      }
+      playLaughSound();
     }
-    playLaughSound();
   }
 }
 
@@ -917,24 +1357,22 @@ async function loadInitialData() {
       }
     }
   } catch {
-    // Keep FALLBACK_DATA when opened offline or via file://
+    // Keep FALLBACK_DATA
   }
 
-  renderNextMatch();
-  renderComparison();
-  renderListsAndTable();
+  applyLanguage();
 }
 
 async function syncSchedule() {
   const btn = document.getElementById("sync-btn");
-  btn.textContent = "Refreshing...";
+  btn.textContent = t().refreshing;
   btn.disabled = true;
 
   try {
     const teamRes = await fetch("https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=Motor%20Lublin");
     if (!teamRes.ok) throw new Error("Lookup failed");
     const teamJson = await teamRes.json();
-    const team = teamJson?.teams?.find((t) => t.strTeam?.toLowerCase().includes("motor lublin"));
+    const team = teamJson?.teams?.find((tObj) => tObj.strTeam?.toLowerCase().includes("motor lublin"));
     if (!team?.idTeam) throw new Error("Team not found");
 
     const [nextRes, lastRes] = await Promise.all([
@@ -946,7 +1384,7 @@ async function syncSchedule() {
       const nextJson = await nextRes.json();
       const first = nextJson?.events?.[0];
       if (first) {
-        const iso = first.strTimestamp || `${first.dateEvent}T${first.strTime || "16:00:00"}Z`;
+        const iso = first.strTimestamp || `${first.dateEvent}T${first.strTime || "16:30:00"}Z`;
         if (new Date(iso).getTime() > Date.now() - 3600000) {
           appState.nextMatch = {
             ...appState.nextMatch,
@@ -982,13 +1420,13 @@ async function syncSchedule() {
     renderNextMatch();
     renderComparison();
     renderListsAndTable();
-    btn.textContent = "Up to date";
+    btn.textContent = t().upToDate;
   } catch {
-    btn.textContent = "Refresh schedule";
+    btn.textContent = t().refreshSchedule;
   } finally {
     btn.disabled = false;
     setTimeout(() => {
-      btn.textContent = "Refresh schedule";
+      btn.textContent = t().refreshSchedule;
     }, 2200);
   }
 }
@@ -996,20 +1434,35 @@ async function syncSchedule() {
 // --- Boot ---
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Restore preferred sound mode
-  const soundSelect = document.getElementById("sound-mode");
+  // Restore preferred language & sound mode
   try {
-    const saved = localStorage.getItem("motor_sound_mode");
-    if (saved && soundSelect) soundSelect.value = saved;
+    const savedLang = localStorage.getItem("motor_lang");
+    if (savedLang === "en" || savedLang === "pl") currentLang = savedLang;
+    const savedSound = localStorage.getItem("motor_sound_mode");
+    const soundSelect = document.getElementById("sound-mode");
+    if (savedSound && soundSelect) soundSelect.value = savedSound;
   } catch {
     // ignore storage errors
   }
-  soundSelect?.addEventListener("change", () => {
+
+  document.getElementById("sound-mode")?.addEventListener("change", (e) => {
     try {
-      localStorage.setItem("motor_sound_mode", soundSelect.value);
+      localStorage.setItem("motor_sound_mode", e.target.value);
     } catch {
       // ignore
     }
+  });
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentLang = btn.dataset.lang === "pl" ? "pl" : "en";
+      try {
+        localStorage.setItem("motor_lang", currentLang);
+      } catch {
+        // ignore
+      }
+      applyLanguage();
+    });
   });
 
   loadInitialData();
@@ -1017,12 +1470,12 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("next-match-trigger").addEventListener("click", () => {
     openUpcomingDetails(appState.nextMatch);
   });
-  document.getElementById("check-win-btn").addEventListener("click", showVerdict);
+  document.getElementById("check-win-btn").addEventListener("click", () => showVerdict());
+  document.getElementById("share-receipt-btn").addEventListener("click", shareVerdictReceipt);
   document.getElementById("reset-verdict-btn").addEventListener("click", hideVerdict);
   document.getElementById("replay-laugh-btn").addEventListener("click", playLaughSound);
   document.getElementById("sync-btn").addEventListener("click", syncSchedule);
 
-  // Modal dismiss handlers + swipe-down on mobile
   document.getElementById("modal-close-btn").addEventListener("click", closeModal);
   document.getElementById("match-modal").addEventListener("click", (e) => {
     if (e.target.id === "match-modal") closeModal();
@@ -1032,7 +1485,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   attachSwipeToDismiss();
 
-  // Mobile 3-way tabs (Results / Upcoming / Table)
+  // Mobile 3-way tabs
   document.querySelectorAll(".tab-btn").forEach((tab) => {
     tab.addEventListener("click", () => {
       const target = tab.dataset.tab;
@@ -1046,4 +1499,11 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   });
+
+  // Register offline Service Worker
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
 });
