@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motor Lublin Match Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <main class="container">
+    <header class="site-header">
+      <div class="club-badge" aria-hidden="true">
+        <span class="badge-letter">M</span>
+      </div>
+      <div class="header-text">
+        <p class="eyebrow">PKO BP Ekstraklasa</p>
+        <h1>Motor Lublin Match Tracker</h1>
+      </div>
+      <div class="data-status" id="data-status" title="Data source status">
+        <span class="status-dot"></span>
+        <span class="status-label">2026/27 Schedule</span>
+      </div>
+    </header>
+
+    <!-- Next Match Hero Card -->
+    <section class="card next-match-card" aria-labelledby="next-match-heading">
+      <div class="card-top-row">
+        <span class="pill pill-yellow" id="next-match-heading">Next Match</span>
+        <span class="competition-meta" id="next-competition">Ekstraklasa &bull; Round 18</span>
+      </div>
+
+      <div class="matchup">
+        <div class="team team-home">
+          <div class="crest crest-motor" id="home-crest">ML</div>
+          <h2 class="team-name" id="home-team">Motor Lublin</h2>
+          <span class="team-tag">Home</span>
+        </div>
+
+        <div class="vs-block">
+          <span class="vs-pill">VS</span>
+          <time class="match-date" id="next-date">Loading...</time>
+          <span class="match-time" id="next-time"></span>
+          <span class="match-venue" id="next-venue">Arena Lublin</span>
+        </div>
+
+        <div class="team team-away">
+          <div class="crest crest-opponent" id="away-crest">WŁ</div>
+          <h2 class="team-name" id="away-team">Widzew Łódź</h2>
+          <span class="team-tag">Away</span>
+        </div>
+      </div>
+
+      <div class="countdown" id="countdown" aria-label="Countdown to kickoff">
+        <div class="countdown-unit">
+          <span class="countdown-value" id="cd-days">--</span>
+          <span class="countdown-label">Days</span>
+        </div>
+        <div class="countdown-sep">:</div>
+        <div class="countdown-unit">
+          <span class="countdown-value" id="cd-hours">--</span>
+          <span class="countdown-label">Hours</span>
+        </div>
+        <div class="countdown-sep">:</div>
+        <div class="countdown-unit">
+          <span class="countdown-value" id="cd-mins">--</span>
+          <span class="countdown-label">Mins</span>
+        </div>
+        <div class="countdown-sep">:</div>
+        <div class="countdown-unit">
+          <span class="countdown-value" id="cd-secs">--</span>
+          <span class="countdown-label">Secs</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Did Motor Win Their Last Match Section -->
+    <section class="card verdict-card" aria-labelledby="verdict-heading">
+      <h2 id="verdict-heading" class="section-title">Last Match Verdict</h2>
+      <p class="section-subtitle">
+        Find out if Motor Lublin actually got the three points in their most recent fixture.
+      </p>
+
+      <div class="verdict-actions">
+        <button id="check-win-btn" class="btn-primary" type="button">
+          <span class="btn-icon" aria-hidden="true">⚽</span>
+          <span>Did Motor win their last match?</span>
+        </button>
+      </div>
+
+      <!-- Result Panel (hidden until clicked) -->
+      <div id="verdict-result" class="verdict-result hidden" role="status" aria-live="polite">
+        <div id="verdict-big-text" class="verdict-big-text"></div>
+        <div id="verdict-manutd" class="manutd-banner hidden">
+          <span class="manutd-icon" aria-hidden="true">👹</span>
+          <span class="manutd-text">Manchester United better</span>
+          <span class="manutd-icon" aria-hidden="true">🔴</span>
+        </div>
+        <p id="verdict-scoreline" class="verdict-scoreline"></p>
+        <div class="verdict-controls">
+          <button id="replay-laugh-btn" class="btn-secondary hidden" type="button">
+            😂 Replay Laugh
+          </button>
+          <button id="hide-verdict-btn" class="btn-ghost" type="button">
+            Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upcoming Fixtures & Recent Form -->
+    <div class="grid-two">
+      <section class="card list-card" aria-labelledby="upcoming-heading">
+        <h3 id="upcoming-heading" class="card-heading">Upcoming Fixtures</h3>
+        <ul class="fixture-list" id="upcoming-list"></ul>
+      </section>
+
+      <section class="card list-card" aria-labelledby="recent-heading">
+        <h3 id="recent-heading" class="card-heading">Recent Results</h3>
+        <ul class="fixture-list" id="recent-list"></ul>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-tools">
+        <button id="refresh-btn" class="btn-tiny" type="button">↻ Sync Live API</button>
+        <label class="demo-toggle" title="Test both YES and NO outcomes">
+          <span>Preview mode:</span>
+          <select id="result-override" aria-label="Preview last match outcome">
+            <option value="actual" selected>Actual Result (2–2 Draw)</option>
+            <option value="win">Simulate Win (YES)</option>
+            <option value="loss">Simulate Loss (NO)</option>
+          </select>
+        </label>
+      </div>
+      <p class="footer-note">Times automatically converted to your local timezone.</p>
+    </footer>
+  </main>
+
+  <!-- Floating laughing emojis container -->
+  <div id="emoji-burst" class="emoji-burst" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
