@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#121417"/>
+  <!-- Split Motor Yellow / Man Utd Red diagonal badge -->
+  <clipPath id="r">
+    <rect x="28" y="28" width="456" height="456" rx="72"/>
+  </clipPath>
+  <g clip-path="url(#r)">
+    <polygon points="0,0 512,0 0,512" fill="#ffd200"/>
+    <polygon points="512,0 512,512 0,512" fill="#c70101"/>
+    <line x1="0" y1="512" x2="512" y2="0" stroke="#121417" stroke-width="24"/>
+  </g>
+  <text x="155" y="220" text-anchor="middle" font-family="Arial Narrow, Impact, sans-serif" font-weight="900" font-size="168" fill="#121417">M</text>
+  <text x="358" y="405" text-anchor="middle" font-family="Arial Narrow, Impact, sans-serif" font-weight="900" font-size="152" fill="#fbe122">MU</text>
+</svg>
