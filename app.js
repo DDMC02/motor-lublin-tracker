@@ -77,6 +77,8 @@ const I18N = {
     soundMuted: "Sound: Muted",
     yesWord: "YES",
     noWord: "NO",
+    manUtdBetter: "Manchester United better",
+    manUtdStillBetter: "Manchester United is still better",
     shareReceipt: "Share receipt",
     savedReceipt: "Saved PNG receipt",
     sharedReceipt: "Receipt shared",
@@ -152,6 +154,8 @@ const I18N = {
     soundMuted: "Dźwięk: Wyciszony",
     yesWord: "TAK",
     noWord: "NIE",
+    manUtdBetter: "Manchester United lepsze",
+    manUtdStillBetter: "Manchester United i tak jest lepsze",
     shareReceipt: "Udostępnij paragon",
     savedReceipt: "Zapisano obraz PNG",
     sharedReceipt: "Udostępniono",
@@ -514,8 +518,8 @@ function generateReceiptCanvas() {
   ctx.fillText(word, 540, 480);
 
   // Black-and-gold Manchester United banner
-  const bannerText = didWin ? "MANCHESTER UNITED IS STILL BETTER" : "MANCHESTER UNITED BETTER";
-  const bannerW = didWin ? 860 : 720;
+  const bannerText = (didWin ? t().manUtdStillBetter : t().manUtdBetter).toUpperCase();
+  const bannerW = didWin ? 880 : 760;
   const bannerX = (1080 - bannerW) / 2;
   ctx.fillStyle = "#121417";
   ctx.fillRect(bannerX, 555, bannerW, 112);
@@ -567,7 +571,7 @@ async function shareVerdictReceipt() {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({
         title: "Motor Lublin vs Manchester United",
-        text: "Did Motor win their last match? Manchester United better.",
+        text: `${t().checkWinBtn} ${t().manUtdBetter}.`,
         files: [file],
       });
       btn.textContent = t().sharedReceipt;
@@ -1177,7 +1181,7 @@ function showVerdict(opts = {}) {
   if (didWin) {
     panel.classList.add("is-yes");
     answer.textContent = dict.yesWord;
-    manUtd.textContent = "Manchester United is still better";
+    manUtd.textContent = dict.manUtdStillBetter;
     manUtd.classList.remove("hidden");
     drought.classList.add("hidden");
     replayBtn.classList.add("hidden");
@@ -1186,7 +1190,7 @@ function showVerdict(opts = {}) {
   } else {
     panel.classList.add("is-no");
     answer.textContent = dict.noWord;
-    manUtd.textContent = "Manchester United better";
+    manUtd.textContent = dict.manUtdBetter;
     manUtd.classList.remove("hidden");
     replayBtn.classList.remove("hidden");
 
